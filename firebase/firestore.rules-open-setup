@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// LUMORA · OPEN-SETUP RULES (use ONLY while first configuring the app)
+// --------------------------------------------------------------------
+// Allows the in-app Setup page (#/setup → "Save to Firebase") to create
+// or update the settings/app document. Anyone could edit your settings
+// while this is active, so switch back to `firestore.rules` when done.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

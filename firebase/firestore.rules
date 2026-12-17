@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// LUMORA · FIRESTORE SECURITY RULES (safe default)
+// ------------------------------------------------
+// Everyone can READ your settings (the app needs them to boot),
+// but nobody can WRITE from the app — you manage settings/ads only
+// through the Firebase Console, which always bypasses these rules.
+//
+// First-time initialization with the in-app Setup page (#/setup)?
+// Temporarily deploy `firestore.rules-open-setup` instead, save your
+// settings there, then switch back to THIS file.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The remote-config document: public read, no client writes
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Everything else: locked
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "siteName": "Lumora",
+  "tagline": "Cinema in Liquid Glass",
+  "logoUrl": "",
+  "accentColor": "#7c5cff",
+  "tmdbApiKey": "PASTE_YOUR_TMDB_V3_API_KEY_HERE",
+  "tmdbReadToken": "",
+  "tmdbLanguage": "en-US",
+  "movieEmbedUrl": "https://autoembed.me/movie/tmdb/{id}",
+  "tvEmbedUrl": "https://autoembed.me/tv/tmdb/{id}-{season}-{episode}",
+  "playerParams": "",
+  "adsEnabled": true,
+  "showAdLabel": true,
+  "ads": {
+    "home": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    },
+    "movies": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    },
+    "tv": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    },
+    "search": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    },
+    "mylist": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    },
+    "info": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    },
+    "watch": {
+      "top":    { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "middle": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 },
+      "bottom": { "enabled": false, "format": "html", "code": "", "imageUrl": "", "linkUrl": "", "height": 90, "refreshSec": 0 }
+    }
+  }
+}

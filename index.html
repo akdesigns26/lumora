@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumora — Stream Movies & TV Shows</title>
+<meta name="description" content="Lumora — a liquid-glass streaming experience for movies and TV shows, powered by TMDB.">
+<meta name="theme-color" content="#05060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumora">
+<meta property="og:title" content="Lumora — Stream Movies & TV Shows">
+<meta property="og:description" content="A liquid-glass streaming experience powered by TMDB.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+/* ================= LUMORA · LIQUID GLASS DESIGN SYSTEM ================= */
+:root{
+  --bg:#05060f; --bg2:#0a0e20;
+  --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.13);
+  --stroke:rgba(255,255,255,.14); --stroke2:rgba(255,255,255,.28);
+  --txt:#f2f5ff; --dim:rgba(224,231,255,.62); --dim2:rgba(224,231,255,.4);
+  --acc:#7c5cff; --acc2:#2fd8fe; --accg:rgba(124,92,255,.45);
+  --danger:#ff5d7a; --ok:#3ddba4;
+  --r:22px; --r-sm:15px;
+  --nav-h:64px;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--txt);
+  min-height:100vh; overflow-x:hidden; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+/* animated aurora backdrop (liquid light) */
+body::before{
+  content:""; position:fixed; inset:-30%; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(38% 42% at 18% 22%, rgba(124,92,255,.34), transparent 62%),
+    radial-gradient(34% 38% at 82% 18%, rgba(47,216,254,.26), transparent 62%),
+    radial-gradient(42% 46% at 68% 82%, rgba(255,93,150,.20), transparent 64%),
+    radial-gradient(36% 40% at 12% 78%, rgba(61,219,164,.16), transparent 62%);
+  filter:blur(70px); opacity:.85; animation:aurora 26s ease-in-out infinite alternate;
+}
+@keyframes aurora{
+  0%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}
+  50%{transform:translate3d(2.5%,-2%,0) scale(1.06) rotate(2deg)}
+  100%{transform:translate3d(-2%,2.5%,0) scale(1.03) rotate(-2deg)}
+}
+body::after{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg, rgba(5,6,15,.55) 0%, rgba(5,6,15,.15) 35%, rgba(5,6,15,.72) 100%)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font-family:inherit;color:var(--txt)}
+::selection{background:var(--accg)}
+.noscroll{overflow:hidden;height:100vh}
+.hide{display:none!important}
+
+/* ---------- glass primitives ---------- */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(170%); backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--stroke); border-radius:var(--r);
+  box-shadow:0 18px 50px rgba(2,4,18,.45), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.05);
+}
+.glass-soft{
+  background:rgba(255,255,255,.055);
+  -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(255,255,255,.11); border-radius:var(--r-sm);
+}
+
+/* ---------- top header ---------- */
+#topbar{
+  position:fixed; top:calc(10px + var(--sat)); left:50%; transform:translateX(-50%);
+  width:min(96vw,1180px); z-index:60; display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:999px;
+  background:rgba(10,13,28,.52);
+  -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid var(--stroke);
+  box-shadow:0 14px 40px rgba(2,4,18,.5), inset 0 1px 0 rgba(255,255,255,.18);
+}
+#brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:.4px;flex:0 0 auto}
+#brand .mark{
+  width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  box-shadow:0 6px 18px var(--accg), inset 0 1px 0 rgba(255,255,255,.5);
+}
+#brand .mark svg{width:16px;height:16px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+#brand .word{background:linear-gradient(92deg,#fff 30%,#b9a8ff 70%,#7fe6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#topnav{display:none;align-items:center;gap:4px;margin-left:14px}
+#topnav a{padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--dim);transition:.2s}
+#topnav a:hover{color:var(--txt)}
+#topnav a.active{background:rgba(255,255,255,.14);color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#topbar .spacer{flex:1}
+.iconbtn{
+  width:38px;height:38px;border-radius:999px;display:grid;place-items:center;flex:0 0 auto;
+  color:var(--dim);transition:.2s;border:1px solid transparent;
+}
+.iconbtn:hover,.iconbtn.active{color:var(--txt);background:rgba(255,255,255,.12)}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px){#topnav{display:flex}}
+
+/* ---------- floating bottom nav ---------- */
+#bottomnav{
+  position:fixed; bottom:calc(14px + var(--sab)); left:50%; transform:translateX(-50%);
+  z-index:70; width:min(94vw,470px); height:var(--nav-h);
+  display:flex; align-items:center; padding:8px; gap:2px; border-radius:999px;
+  background:rgba(12,15,30,.55);
+  -webkit-backdrop-filter:blur(32px) saturate(190%); backdrop-filter:blur(32px) saturate(190%);
+  border:1px solid var(--stroke);
+  box-shadow:0 22px 50px rgba(2,4,18,.6), 0 4px 14px rgba(2,4,18,.35), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(255,255,255,.06);
+}
+#bottomnav a{
+  flex:1; height:100%; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  border-radius:999px; color:var(--dim2); transition:.25s; position:relative;
+}
+#bottomnav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bottomnav a span{font-size:9.5px;font-weight:600;letter-spacing:.3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bottomnav a.active{
+  color:var(--txt); background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.09));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 6px 16px rgba(124,92,255,.22);
+}
+#bottomnav a.active::after{
+  content:""; position:absolute; top:5px; width:26px; height:3px; border-radius:99px; left:50%; transform:translateX(-50%);
+  background:linear-gradient(90deg,var(--acc),var(--acc2)); box-shadow:0 2px 8px var(--accg);
+}
+
+/* ---------- layout ---------- */
+#view{min-height:100vh; padding-top:calc(70px + var(--sat)); padding-bottom:calc(120px + var(--sab)); max-width:1400px; margin:0 auto; width:100%}
+.page-head{padding:18px 16px 6px; display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+.page-head h1{font-size:clamp(22px,5vw,30px); font-weight:800; letter-spacing:-.02em}
+.page-head .sub{font-size:13px;color:var(--dim)}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px}
+.section-head h2{font-size:clamp(16px,4vw,20px);font-weight:750;letter-spacing:-.01em}
+.section-head a{font-size:12.5px;color:var(--acc2);font-weight:600;display:flex;align-items:center;gap:3px}
+
+/* ---------- buttons & chips ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700;
+  padding:11px 20px;font-size:14.5px;transition:.2s;border:1px solid transparent;white-space:nowrap;
+}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{
+  color:#fff;background:linear-gradient(120deg,var(--acc),#5a7bff 55%,var(--acc2));
+  box-shadow:0 10px 26px var(--accg), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 32px var(--accg)}
+.btn-glass{
+  background:rgba(255,255,255,.1);border-color:var(--stroke);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.btn-glass:hover{background:rgba(255,255,255,.17)}
+.btn-danger{background:rgba(255,93,122,.16);border-color:rgba(255,93,122,.4);color:#ffb3c2}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:12.5px;
+  font-weight:600;color:var(--dim);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  white-space:nowrap;transition:.2s;flex:0 0 auto;
+}
+.chip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.chip.on,.chip:hover{color:var(--txt);background:rgba(124,92,255,.28);border-color:rgba(124,92,255,.5)}
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding:6px 16px;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row .chip.on{color:#fff}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:min(64vh,560px);display:flex;align-items:flex-end;border-radius:0 0 34px 34px;overflow:hidden}
+.hero .backdrop{position:absolute;inset:0}
+.hero .backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.hero .backdrop::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(5,6,15,.62) 0%,rgba(5,6,15,.25) 34%,rgba(5,6,15,.55) 66%,var(--bg) 100%),
+             linear-gradient(90deg,rgba(5,6,15,.55),transparent 55%);
+}
+.hero-content{position:relative;z-index:2;padding:26px 18px calc(24px);max-width:760px}
+.hero .tagline{
+  display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;color:#cfe9ff;margin-bottom:12px;
+}
+.hero .tagline::before{content:"";width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.hero h1{
+  font-size:clamp(30px,8.5vw,58px);font-weight:850;letter-spacing:-.03em;line-height:1.04;
+  text-shadow:0 4px 30px rgba(0,0,0,.55);margin-bottom:12px;
+}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.hero .actions{display:flex;gap:10px;flex-wrap:wrap}
+.rating-pill{display:inline-flex;align-items:center;gap:5px}
+.rating-pill svg{width:13px;height:13px;fill:#ffd166;stroke:none}
+
+/* ---------- poster cards ---------- */
+.row{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.row::-webkit-scrollbar{display:none}
+.card{
+  flex:0 0 auto;width:132px;scroll-snap-align:start;position:relative;
+  transition:transform .25s;
+}
+@media(min-width:480px){.card{width:150px}}
+@media(min-width:1100px){.card{width:164px}}
+.card:active{transform:scale(.97)}
+.card .poster{
+  position:relative;aspect-ratio:2/3;border-radius:var(--r-sm);overflow:hidden;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 10px 26px rgba(2,4,18,.5);
+}
+.card .poster img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .poster img{transform:scale(1.07)}
+.card .poster::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);pointer-events:none}
+.card .title{font-size:12.5px;font-weight:650;margin-top:8px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .sub{font-size:10.5px;color:var(--dim2);margin-top:2px}
+.card .rate{
+  position:absolute;left:7px;bottom:7px;z-index:3;display:inline-flex;align-items:center;gap:4px;
+  font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;color:#ffd166;
+  background:rgba(6,8,20,.72);border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.card .rate svg{width:10px;height:10px;fill:#ffd166}
+.bm{
+  position:absolute;top:7px;right:7px;z-index:3;width:30px;height:30px;border-radius:999px;
+  display:grid;place-items:center;color:#fff;
+  background:rgba(6,8,20,.68);border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:.2s;
+}
+.bm svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bm.saved{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent}
+.bm.saved svg{fill:#fff}
+.badge4k{
+  position:absolute;top:7px;left:7px;z-index:3;font-size:9px;font-weight:900;letter-spacing:1px;
+  padding:3px 7px;border-radius:7px;color:#fff;background:linear-gradient(120deg,rgba(124,92,255,.85),rgba(47,216,254,.85));
+}
+
+/* demo (no API key) */
+.demo-poster{width:100%;height:100%;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:13px;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.demo-poster .dch{position:absolute;top:8px;left:8px;font-size:8.5px;letter-spacing:1.4px;font-weight:900;opacity:.85}
+
+/* ---------- grid + browse ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:16px 12px;padding:6px 16px 10px}
+@media(min-width:480px){.grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px 14px}}
+.grid .card{width:auto}
+.select-inline{
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:rgba(255,255,255,.08);border:1px solid var(--stroke);outline:none;appearance:none;-webkit-appearance:none;
+  padding-right:26px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.select-inline option{background:#12142a;color:#fff}
+
+/* ---------- skeletons ---------- */
+.sk{position:relative;overflow:hidden;background:rgba(255,255,255,.06);border-radius:var(--r-sm)}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shimmer 1.5s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+.sk-poster{aspect-ratio:2/3}
+
+/* ---------- ad slots ---------- */
+.ad-wrap{
+  position:relative;margin:16px auto;max-width:min(96vw,1080px);width:100%;
+  display:flex;align-items:center;justify-content:center;min-height:0;border-radius:var(--r-sm);overflow:visible;
+}
+.ad-wrap .ad-tag{
+  position:absolute;top:-9px;left:12px;z-index:2;font-size:8.5px;font-weight:900;letter-spacing:1.6px;
+  color:var(--dim2);padding:2px 8px;border-radius:99px;background:rgba(12,15,30,.8);border:1px solid var(--stroke);
+}
+.ad-wrap .ad-frame{width:100%;border:none;background:transparent;border-radius:var(--r-sm);overflow:hidden}
+.ad-wrap img{border-radius:var(--r-sm);max-height:160px;max-width:100%;object-fit:contain}
+.ad-inrow{flex:0 0 92%;max-width:92%}
+@media(min-width:900px){.ad-inrow{flex:0 0 48%}}
+
+/* ---------- info page ---------- */
+.info-hero{position:relative;min-height:min(52vh,460px);border-radius:0 0 30px 30px;overflow:hidden;display:flex;align-items:flex-end}
+.info-hero .backdrop{position:absolute;inset:0}
+.info-hero .backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.info-hero .backdrop::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(5,6,15,.55),rgba(5,6,15,.3) 40%,var(--bg) 100%)}
+.info-hero-inner{position:relative;z-index:2;padding:20px 16px 22px;display:flex;gap:16px;align-items:flex-end;width:100%;max-width:1180px;margin:0 auto}
+.info-poster{
+  flex:0 0 auto;width:118px;aspect-ratio:2/3;border-radius:18px;overflow:hidden;
+  border:1px solid var(--stroke2);box-shadow:0 18px 40px rgba(2,4,18,.65), 0 0 0 4px rgba(255,255,255,.06);
+}
+.info-poster img{width:100%;height:100%;object-fit:cover}
+@media(min-width:480px){.info-poster{width:150px}}
+.info-head{min-width:0;flex:1}
+.info-head h1{font-size:clamp(21px,5.6vw,36px);font-weight:850;letter-spacing:-.02em;line-height:1.1;text-shadow:0 3px 24px rgba(0,0,0,.5)}
+.info-head .facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;align-items:center}
+.fact{font-size:11.5px;font-weight:700;color:var(--dim);display:inline-flex;align-items:center;gap:5px}
+.fact svg{width:12px;height:12px;fill:#ffd166;stroke:none}
+.fact .sep{opacity:.35;padding:0 1px}
+.cert{font-size:10px;font-weight:800;border:1px solid rgba(255,255,255,.3);padding:1.5px 7px;border-radius:6px;color:var(--txt)}
+.info-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.roundbtn{
+  width:42px;height:42px;border-radius:999px;display:grid;place-items:center;
+  background:rgba(255,255,255,.1);border:1px solid var(--stroke);color:var(--txt);transition:.2s;
+}
+.roundbtn:hover{background:rgba(255,255,255,.2)}
+.roundbtn.saved{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent}
+.roundbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.overview{padding:0 16px;max-width:1180px;margin:0 auto;color:var(--dim);font-size:14.5px}
+.overview.clamped p{-webkit-line-clamp:4;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.overview h3,.morebtn{color:var(--txt)}
+.overview h3{font-size:16px;font-weight:750;margin-bottom:7px}
+.morebtn{margin-top:7px;font-size:13px;font-weight:700;color:var(--acc2);display:inline-flex;align-items:center;gap:4px}
+.genre-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.genre-tags .chip{padding:5px 12px;font-size:11.5px}
+.detail-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 16px 0;max-width:1180px;margin:0 auto}
+.detail-cards .dc{padding:12px 14px}
+.dc .k{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim2);font-weight:800}
+.dc .v{font-size:14px;font-weight:700;margin-top:3px}
+
+/* cast */
+.cast-row{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none}
+.cast-row::-webkit-scrollbar{display:none}
+.person{flex:0 0 auto;width:92px;text-align:center}
+.person .pimg{width:76px;height:76px;margin:0 auto;border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.18);box-shadow:0 8px 20px rgba(2,4,18,.5);background:rgba(255,255,255,.07)}
+.person .pimg img{width:100%;height:100%;object-fit:cover}
+.person .pname{font-size:11.5px;font-weight:700;margin-top:7px;line-height:1.25}
+.person .prole{font-size:10px;color:var(--dim2);line-height:1.25;margin-top:1px}
+
+/* trailers */
+.trailer-row{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
+.trailer-row::-webkit-scrollbar{display:none}
+.trailer-card{flex:0 0 auto;width:240px;border-radius:var(--r-sm);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 26px rgba(2,4,18,.5)}
+.trailer-card img{aspect-ratio:16/9;width:100%;object-fit:cover}
+.trailer-card .playov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,6,15,.25);transition:.2s}
+.trailer-card .playov svg{width:44px;height:44px;fill:rgba(255,255,255,.92);filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.trailer-card:hover .playov{background:rgba(5,6,15,.05)}
+.trailer-card .tname{position:absolute;left:10px;right:10px;bottom:8px;font-size:12px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* seasons & episodes */
+.season-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
+.season-chips::-webkit-scrollbar{display:none}
+.ep-list{display:grid;grid-template-columns:1fr;gap:10px;padding:8px 16px}
+@media(min-width:700px){.ep-list{grid-template-columns:1fr 1fr}}
+.ep-card{display:flex;gap:12px;padding:10px;border-radius:16px;align-items:center;transition:.2s;border:1px solid transparent}
+.ep-card:hover{background:rgba(255,255,255,.1)}
+.ep-card.current{border-color:rgba(124,92,255,.55);background:rgba(124,92,255,.14)}
+.ep-card .still{flex:0 0 auto;width:128px;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:rgba(255,255,255,.06);position:relative}
+.ep-card .still img{width:100%;height:100%;object-fit:cover}
+.ep-card .still .epnum{position:absolute;top:6px;left:6px;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:7px;background:rgba(6,8,20,.75);border:1px solid rgba(255,255,255,.2)}
+.ep-card .epinfo{min-width:0;flex:1}
+.ep-card .epinfo .n{font-size:13.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-card .epinfo .d{font-size:11px;color:var(--dim2);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep-card .current-mark{flex:0 0 auto;color:var(--acc2)}
+
+/* ---------- watch page ---------- */
+.watch-top{display:flex;align-items:center;gap:12px;padding:12px 16px 10px;max-width:1180px;margin:0 auto}
+.watch-top .back{
+  width:38px;height:38px;border-radius:999px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.09);border:1px solid var(--stroke);
+}
+.watch-top .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.watch-top .wt{min-width:0}
+.watch-top .wt .t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-top .wt .s{font-size:11.5px;color:var(--dim2)}
+.player-shell{padding:0 16px;max-width:1180px;margin:0 auto}
+.player{
+  position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000;
+  border:1px solid var(--stroke2);box-shadow:0 26px 70px rgba(2,4,18,.7), 0 0 0 5px rgba(255,255,255,.05);
+}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player .pload{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim2);font-size:13px}
+.pserver{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2px 0;color:var(--dim2);font-size:11.5px}
+.pserver .dot{width:7px;height:7px;border-radius:99px;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.watch-actions{display:flex;gap:10px;padding:12px 16px 0;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+.episodes-wrap{max-width:1180px;margin:0 auto}
+.next-bar{display:flex;gap:10px;padding:14px 16px 0;flex-wrap:wrap}
+
+/* ---------- search ---------- */
+.search-hero{padding:44px 16px 8px;text-align:center;max-width:760px;margin:0 auto}
+.search-hero h1{font-size:clamp(24px,6.5vw,38px);font-weight:850;letter-spacing:-.02em;margin-bottom:18px}
+.searchbar{
+  display:flex;align-items:center;gap:10px;padding:6px 8px 6px 18px;border-radius:999px;
+  background:rgba(255,255,255,.09);border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 14px 40px rgba(2,4,18,.5), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.searchbar:focus-within{border-color:rgba(124,92,255,.6);box-shadow:0 14px 40px rgba(2,4,18,.5),0 0 0 3px rgba(124,92,255,.25)}
+.searchbar svg{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;flex:0 0 auto}
+.searchbar input{flex:1;min-width:0;background:none;border:none;outline:none;font-size:15.5px;padding:9px 0}
+.searchbar input::placeholder{color:var(--dim2)}
+.searchbar .go{flex:0 0 auto}
+
+/* ---------- my list ---------- */
+.empty{
+  text-align:center;padding:56px 24px;max-width:430px;margin:24px auto;
+}
+.empty .eimg{
+  width:78px;height:78px;margin:0 auto 18px;border-radius:26px;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);border:1px solid var(--stroke);
+}
+.empty .eimg svg{width:34px;height:34px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empty h2{font-size:20px;font-weight:800;margin-bottom:8px}
+.empty p{color:var(--dim);font-size:13.5px;margin-bottom:18px}
+
+/* ---------- setup / admin ---------- */
+.setup-wrap{max-width:760px;margin:0 auto;padding:24px 16px}
+.setup-wrap h1{font-size:clamp(22px,6vw,30px);font-weight:850;margin-bottom:6px}
+.setup-wrap .lead{color:var(--dim);font-size:13.5px;margin-bottom:18px}
+.setup-card{padding:18px;margin-bottom:16px}
+.setup-card h3{font-size:15px;font-weight:800;margin-bottom:4px}
+.setup-card .hint{font-size:12.5px;color:var(--dim);margin-bottom:12px}
+textarea.code{
+  width:100%;min-height:190px;border-radius:14px;background:rgba(5,8,22,.7);border:1px solid var(--stroke);
+  padding:14px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d4ff;outline:none;resize:vertical;
+}
+textarea.code:focus{border-color:rgba(124,92,255,.6)}
+.status-line{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;padding:10px 12px;border-radius:12px;margin-top:12px}
+.status-line.err{background:rgba(255,93,122,.12);border:1px solid rgba(255,93,122,.35);color:#ffc2cf}
+.status-line.ok{background:rgba(61,219,164,.1);border:1px solid rgba(61,219,164,.3);color:#b9f2dc}
+.status-line.info{background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.35);color:#d6cdff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12.5px}
+.kv .k{color:var(--dim2);font-weight:600;white-space:nowrap}
+.kv .v{color:var(--txt);word-break:break-all}
+
+/* ---------- banner (demo / notices) ---------- */
+.notice{
+  margin:14px 16px 0;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border-radius:16px;
+  background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.4);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:12.5px;max-width:1400px;
+}
+@media(min-width:1180px){.notice{margin:14px auto 0;width:calc(100% - 32px)}}
+.notice svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:#c9bfff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.notice b{color:#fff}
+.notice .nact{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap}
+.notice .nact a{font-weight:700;color:#c9bfff;text-decoration:underline}
+
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:90;display:none}
+#modal.open{display:block}
+#modal .mback{position:absolute;inset:0;background:rgba(3,4,12,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#modal .mbox{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(94vw,900px);padding:12px;border-radius:24px;
+}
+#modal .mbox .mclose{position:absolute;top:-13px;right:-6px;z-index:2;width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:rgba(20,24,44,.9);border:1px solid var(--stroke)}
+#modal .mbox .mclose svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#modal .mframe{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+#modal .mframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translateX(-50%) translateY(20px);
+  z-index:100;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:650;
+  background:rgba(18,22,42,.85);border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 14px 34px rgba(2,4,18,.55), inset 0 1px 0 rgba(255,255,255,.2);
+  opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- footer ---------- */
+footer{padding:34px 20px calc(140px + var(--sab));text-align:center;max-width:640px;margin:0 auto}
+footer .fbrand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:12px}
+footer .fbrand .mark{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+footer .fbrand .mark svg{width:12px;height:12px;fill:#fff}
+footer p{font-size:11.5px;color:var(--dim2);margin-bottom:10px}
+footer .flinks{display:flex;gap:18px;justify-content:center;font-size:12px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+footer .flinks a:hover{color:var(--txt)}
+.tmdb-note{font-size:10.5px;color:var(--dim2);opacity:.8}
+
+/* back button floating on info/watch heroes */
+.floatback{
+  position:fixed;top:calc(64px + var(--sat));left:14px;z-index:65;width:40px;height:40px;border-radius:999px;
+  display:grid;place-items:center;color:#fff;
+  background:rgba(10,13,28,.55);border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+}
+.floatback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px){.floatback{top:calc(70px + var(--sat));left:calc((100vw - 1180px)/2)}}
+</style>
+</head>
+<body>
+
+<!-- ======= TOP FLOATING HEADER ======= -->
+<header id="topbar">
+  <a href="#/home" id="brand" aria-label="Lumora home">
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M6 4.5c0-.9 1-1.5 1.8-1L19 10a1.2 1.2 0 0 1 0 2L7.8 19.5c-.8.5-1.8-.1-1.8-1v-14Z"/></svg></span>
+    <span class="word">Lumora</span>
+  </a>
+  <nav id="topnav">
+    <a href="#/home" data-nav="home">Home</a>
+    <a href="#/movies" data-nav="movies">Movies</a>
+    <a href="#/tv" data-nav="tv">TV Shows</a>
+    <a href="#/mylist" data-nav="mylist">My List</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="iconbtn" href="#/search" id="topsearch" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></a>
+  <button class="iconbtn" id="topsettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg></button>
+</header>
+
+<!-- ======= MAIN VIEW ======= -->
+<main id="view"></main>
+
+<!-- ======= FLOATING BOTTOM NAV ======= -->
+<nav id="bottomnav" class="">
+  <a href="#/home" data-nav="home" data-bnav><svg viewBox="0 0 24 24"><path d="M3 10.8 12 3.5l9 7.3V20a1.5 1.5 0 0 1-1.5 1.5h-4.8v-6.2h-5.4v6.2H4.5A1.5 1.5 0 0 1 3 20v-9.2Z"/></svg><span>Home</span></a>
+  <a href="#/movies" data-nav="movies" data-bnav><svg viewBox="0 0 24 24"><path d="M20.2 6 3.6 11l-.6-2.1a2 2 0 0 1 1.4-2.5l12.6-3.6a2 2 0 0 1 2.5 1.4L20.2 6Z"/><path d="m6.5 5.8 1.6 3.6M12.2 4.2l1.6 3.6M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/></svg><span>Movies</span></a>
+  <a href="#/tv" data-nav="tv" data-bnav><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="14" rx="2.5"/><path d="m17 2-5 5-5-5"/></svg><span>TV Shows</span></a>
+  <a href="#/search" data-nav="search" data-bnav><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span></a>
+  <a href="#/mylist" data-nav="mylist" data-bnav><svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/></svg><span>My List</span></a>
+</nav>
+
+<!-- ======= MODAL / TOAST ======= -->
+<div id="modal"><div class="mback" data-mclose></div>
+  <div class="mbox glass"><button class="mclose" data-mclose><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="mframe" id="mframe"></div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   LUMORA · Liquid-Glass Streaming App
+   Single-file static app · TMDB for metadata · AutoEmbed for playback
+   Firebase Firestore = remote backend (settings + ads), fully editable
+   ===================================================================== */
+
+/* ------------------------------------------------------------------
+   1) PASTE YOUR FIREBASE WEB CONFIG HERE (Firebase Console → Project
+      Settings → Your apps → SDK setup and configuration).
+      Leave apiKey empty to run without Firebase (demo mode).
+------------------------------------------------------------------- */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAbYzHeaXn8Yd4mL1RdYeAOuzRreVd-d9M",
+  authDomain: "lumora-app-4d8c0.firebaseapp.com",
+  projectId: "lumora-app-4d8c0",
+  storageBucket: "lumora-app-4d8c0.firebasestorage.app",
+  messagingSenderId: "821407772234",
+  appId: "1:821407772234:web:1c9be2f324927cdc93c0b3"
+};
+
+/* ------------------------------------------------------------------
+   2) BUILT-IN DEFAULTS — used until Firebase overrides them.
+      Everything here is editable later in Firebase (Firestore →
+      settings/app) or via the in-app Setup page (#/setup).
+------------------------------------------------------------------- */
+function defaultSettings(){
+  const slot = o => Object.assign({enabled:false, format:"html", code:"", imageUrl:"", linkUrl:"", height:90, refreshSec:0}, o||{});
+  const slots = () => ({ top: slot(), middle: slot(), bottom: slot() });
+  return {
+    siteName: "Lumora",
+    tagline: "Cinema in Liquid Glass",
+    logoUrl: "",
+    accentColor: "#7c5cff",
+    tmdbApiKey: "",
+    tmdbReadToken: "",
+    tmdbLanguage: "en-US",
+    movieEmbedUrl: "https://autoembed.me/movie/tmdb/{id}",
+    tvEmbedUrl: "https://autoembed.me/tv/tmdb/{id}-{season}-{episode}",
+    playerParams: "",
+    adsEnabled: true,
+    showAdLabel: true,
+    ads: {
+      home:   slots(),   // top / middle / bottom
+      movies: slots(),
+      tv:     slots(),
+      search: slots(),
+      mylist: slots(),
+      info:   slots(),   // movie & tv details pages
+      watch:  slots()    // player pages
+    }
+  };
+}
+let S = defaultSettings();
+
+/* ------------------------------------------------------------------
+   3) SMALL UTILITIES
+------------------------------------------------------------------- */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const IMG = (path, size="w500") => path ? `https://image.tmdb.org/t/p/${size}${path}` : "";
+const year = d => (d||"").slice(0,4) || "";
+const LSG = {
+  get(k, fb){ try{ return JSON.parse(localStorage.getItem(k)) ?? fb; }catch(e){ return fb; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function openModal(ytKey){
+  const m = $("#modal");
+  $("#mframe").innerHTML = `<iframe src="https://www.youtube.com/embed/${esc(ytKey)}?autoplay=1&rel=0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
+  m.classList.add("open"); document.body.classList.add("noscroll");
+}
+function closeModal(){ $("#modal").classList.remove("open"); $("#mframe").innerHTML = ""; document.body.classList.remove("noscroll"); }
+$$("[data-mclose]").forEach(b => b.addEventListener("click", closeModal));
+
+/* ------------------------------------------------------------------
+   4) STORAGE — My List & Continue Watching (device-local)
+------------------------------------------------------------------- */
+const MyList = {
+  key: "lumora.mylist",
+  all(){ return LSG.get(this.key, []); },
+  has(id, type){ return this.all().some(i => i.id == id && i.type === type); },
+  toggle(item){
+    let arr = this.all();
+    const exists = arr.some(i => i.id == item.id && i.type === item.type);
+    arr = exists ? arr.filter(i => !(i.id == item.id && i.type === item.type)) : [item, ...arr].slice(0, 200);
+    LSG.set(this.key, arr);
+    toast(exists ? "Removed from My List" : "Added to My List ✓");
+    return !exists;
+  }
+};
+const Continue = {
+  key: "lumora.continue",
+  all(){ return LSG.get(this.key, []); },
+  save(entry){
+    let arr = this.all().filter(i => !(i.id == entry.id && i.type === entry.type));
+    arr.unshift(Object.assign({ ts: Date.now() }, entry));
+    LSG.set(this.key, arr.slice(0, 14));
+  },
+  remove(id, type){
+    LSG.set(this.key, this.all().filter(i => !(i.id == id && i.type === type)));
+  },
+  lastOf(id, type){ return this.all().find(i => i.id == id && i.type === type) || null; }
+};
+
+/* ------------------------------------------------------------------
+   5) DEMO DATA (shown only when no TMDB API key is configured yet,
+      so the design is fully browsable before you finish setup)
+------------------------------------------------------------------- */
+const DEMO = {
+  hero: { title:"Inception", type:"movie", year:"2010", rating:8.4, genres:["Sci-Fi","Action"], overview:"A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O." },
+  items: [
+    {title:"Inception",type:"movie",year:"2010",c1:"#3b2a6d",c2:"#8f6bff"},
+    {title:"Stranger Things",type:"tv",year:"2016",c1:"#7a0f2b",c2:"#ff5d7a"},
+    {title:"Interstellar",type:"movie",year:"2014",c1:"#0e2a4a",c2:"#2fd8fe"},
+    {title:"Breaking Bad",type:"tv",year:"2008",c1:"#2e4a26",c2:"#8fce5a"},
+    {title:"Dune: Part Two",type:"movie",year:"2024",c1:"#5c4a1e",c2:"#e0b45c"},
+    {title:"Wednesday",type:"tv",year:"2022",c1:"#2c2c3e",c2:"#a9a9d1"},
+    {title:"The Dark Knight",type:"movie",year:"2008",c1:"#22303c",c2:"#6c8aa5"},
+    {title:"Arcane",type:"tv",year:"2021",c1:"#3a1e5c",c2:"#e07bd0"},
+    {title:"Oppenheimer",type:"movie",year:"2023",c1:"#4a2a1a",c2:"#ff9a5c"},
+    {title:"The Last of Us",type:"tv",year:"2023",c1:"#25402e",c2:"#7fce9a"},
+    {title:"Squid Game",type:"tv",year:"2021",c1:"#5c1e3a",c2:"#ff6bb3"},
+    {title:"Blade Runner 2049",type:"movie",year:"2017",c1:"#3a1e1e",c2:"#ff8a5c"},
+    {title:"The Boys",type:"tv",year:"2019",c1:"#8a1e1e",c2:"#ff5c5c"},
+    {title:"Everything Everywhere All at Once",type:"movie",year:"2022",c1:"#2a1e4a",c2:"#8a5cff"}
+  ],
+  demoCard(item){
+    const id = "demo-" + item.title.replace(/\W+/g,"-").toLowerCase();
+    return `<div class="card" data-demo="1">
+      <div class="poster" style="background:linear-gradient(150deg,${item.c1},${item.c2})">
+        <span class="dch">DEMO</span>
+        <div class="demo-poster">${esc(item.title)}<span style="position:absolute;right:10px;bottom:10px;font-size:10px;opacity:.8">${esc(item.year)}</span></div>
+      </div>
+      <div class="title">${esc(item.title)}</div>
+      <div class="sub">${esc(item.year)} · ${item.type==="tv"?"Series":"Movie"}</div>
+    </div>`;
+  }
+};
+
+/* ------------------------------------------------------------------
+   6) FIREBASE BACKEND (Firestore) — settings/app document
+------------------------------------------------------------------- */
+let FB = { ready:false, db:null, api:null, connected:false, error:"" };
+
+function deepMerge(base, over){
+  if (over === null || over === undefined) return base;
+  if (Array.isArray(base) || typeof base !== "object" || Array.isArray(over) || typeof over !== "object") return over;
+  const out = Object.assign({}, base);
+  for (const k of Object.keys(over)) out[k] = deepMerge(base ? base[k] : undefined, over[k]);
+  return out;
+}
+
+async function initBackend(){
+  if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId){ FB.error = "Firebase config not pasted yet — running on built-in defaults."; return; }
+  try{
+    const V = "10.14.1";
+    const [{ initializeApp }, fs] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+    ]);
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = fs.getFirestore(app);
+    FB.db = db; FB.api = fs; FB.ready = true;
+    const snap = await fs.getDoc(fs.doc(db, "settings", "app"));
+    if (snap.exists()){
+      S = deepMerge(defaultSettings(), snap.data());
+      FB.connected = true;
+    } else {
+      FB.error = "Connected to Firestore, but the settings/app document does not exist yet. Open the Setup page to initialize it.";
+    }
+  }catch(err){
+    FB.error = "Firebase error: " + (err && err.message ? err.message : err);
+  }
+}
+
+async function saveSettings(data){
+  if (!FB.ready) throw new Error("Firebase is not connected. Paste your firebaseConfig into index.html first (top of the <script> block).");
+  const fs = FB.api;
+  await fs.setDoc(fs.doc(FB.db, "settings", "app"), data, { merge: false });
+  S = deepMerge(defaultSettings(), data);
+}
+</script>
+<script>
+/* ------------------------------------------------------------------
+   7) TMDB API LAYER (key comes from Firebase settings/app)
+------------------------------------------------------------------- */
+const TMDB_CACHE = new Map();
+async function tmdb(path, params = {}){
+  if (!S.tmdbApiKey){ const e = new Error("no-key"); e.code = "no-key"; throw e; }
+  const qs = new URLSearchParams();
+  qs.set("language", S.tmdbLanguage || "en-US");
+  Object.keys(params).forEach(k => { if (params[k] !== undefined && params[k] !== null && params[k] !== "") qs.set(k, params[k]); });
+  const url = `https://api.themoviedb.org/3${path}?${qs.toString()}`;
+  if (TMDB_CACHE.has(url)) return TMDB_CACHE.get(url);
+  const headers = S.tmdbReadToken ? { "Authorization": "Bearer " + S.tmdbReadToken } : {};
+  if (!S.tmdbReadToken) qs.set("api_key", S.tmdbApiKey);
+  const res = await fetch(`https://api.themoviedb.org/3${path}?${qs.toString()}`, { headers });
+  if (!res.ok){
+    const e = new Error("TMDB " + res.status);
+    e.code = res.status === 401 ? "bad-key" : "http";
+    throw e;
+  }
+  const data = await res.json();
+  TMDB_CACHE.set(url, data);
+  return data;
+}
+function normalize(x){
+  const type = x.media_type === "tv" || x.first_air_date ? "tv" : (x.title ? "movie" : (x.name ? "tv" : "movie"));
+  return {
+    id: x.id, type,
+    title: esc(x.title || x.name || "Untitled"),
+    rawTitle: x.title || x.name || "Untitled",
+    poster: x.poster_path, backdrop: x.backdrop_path,
+    year: year(x.release_date || x.first_air_date),
+    rate: x.vote_average ? Math.round(x.vote_average * 10) / 10 : null
+  };
+}
+
+/* ------------------------------------------------------------------
+   8) AD ENGINE — reads S.ads[page][top|middle|bottom]
+      format "image" → tracked banner image with link
+      format "html"  → ad-network snippet (Adsterra, AdSense, etc.)
+                        rendered inside a sandboxed iframe so
+                        document.write() style tags can't break the app
+------------------------------------------------------------------- */
+let AD_TIMERS = [];
+function clearAdTimers(){ AD_TIMERS.forEach(t => clearInterval(t)); AD_TIMERS = []; }
+
+function mountAdInto(ph, page, pos){
+  const cfg = (S.ads && S.ads[page] && S.ads[page][pos]) || null;
+  const isImg = cfg && cfg.format === "image";
+  const active = S.adsEnabled && cfg && cfg.enabled && (isImg ? cfg.imageUrl : cfg.code);
+  if (!active){ ph.remove(); return; }
+  ph.classList.add("ad-wrap");
+  if (S.showAdLabel !== false && !ph.querySelector(".ad-tag")) ph.insertAdjacentHTML("afterbegin", `<span class="ad-tag">AD</span>`);
+  if (isImg){
+    const a = document.createElement("a");
+    a.href = cfg.linkUrl || "#"; a.target = "_blank"; a.rel = "noopener nofollow";
+    const im = document.createElement("img");
+    im.src = cfg.imageUrl; im.alt = "Advertisement"; im.loading = "lazy";
+    im.style.maxHeight = (cfg.height || 90) + "px";
+    a.appendChild(im); ph.appendChild(a);
+  } else {
+    const f = document.createElement("iframe");
+    f.className = "ad-frame"; f.style.height = (cfg.height || 90) + "px";
+    f.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-top-navigation-by-user-activation");
+    f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+    f.srcdoc = '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}</style></head><body>' + cfg.code + '</body></html>';
+    ph.appendChild(f);
+  }
+  if (cfg.refreshSec > 0){
+    const t = setInterval(() => {
+      if (!ph.isConnected){ clearInterval(t); return; }
+      ph.innerHTML = S.showAdLabel !== false ? '<span class="ad-tag">AD</span>' : "";
+      mountAdInto(ph, page, pos);
+    }, Math.max(15, cfg.refreshSec) * 1000);
+    AD_TIMERS.push(t);
+  }
+}
+function mountAds(page){
+  clearAdTimers();
+  $$("#view .ad-ph").forEach(ph => { if (!ph.dataset.mounted){ ph.dataset.mounted = "1"; mountAdInto(ph, page, ph.dataset.adpos || "top"); } });
+}
+const adPh = pos => `<div class="ad-ph" data-adpos="${pos}"></div>`;
+
+/* ------------------------------------------------------------------
+   9) SHARED COMPONENTS
+------------------------------------------------------------------- */
+function cardHTML(n, opts = {}){
+  const bookmarkable = !opts.demo;
+  const saved = bookmarkable && MyList.has(n.id, n.type);
+  const poster = opts.demo
+    ? `<span class="dch">DEMO</span><div class="demo-poster" style="background:linear-gradient(150deg,${n.c1},${n.c2})">${n.rawTitle}<span style="position:absolute;right:10px;bottom:10px;font-size:10px;opacity:.8">${esc(n.year)}</span></div>`
+    : (n.poster
+        ? `<img src="${IMG(n.poster,"w342")}" alt="${n.rawTitle}" loading="lazy">`
+        : `<div class="demo-poster" style="background:linear-gradient(150deg,#241b47,#4b3a8f)">${n.rawTitle}</div>`);
+  const href = opts.demo ? `javascript:void(0)` : `#/info/${n.type}/${n.id}`;
+  return `<a class="card" href="${href}" ${opts.demo?'data-demo="1"':''} aria-label="${n.rawTitle}">
+    <div class="poster">
+      ${poster}
+      ${n.rate ? `<span class="rate"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>${n.rate}</span>` : ""}
+      ${opts.hd ? `<span class="badge4k">HD</span>` : ""}
+      ${bookmarkable ? `<button class="bm ${saved?"saved":""}" data-bm data-id="${n.id}" data-type="${n.type}" data-title="${esc(n.rawTitle)}" data-poster="${esc(n.poster||"")}" data-year="${n.year}" data-rate="${n.rate||""}" aria-label="bookmark"><svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/></svg></button>` : ""}
+    </div>
+    <div class="title">${n.title}</div>
+    <div class="sub">${n.year ? esc(n.year) + " · " : ""}${n.type === "tv" ? "Series" : "Movie"}</div>
+  </a>`;
+}
+
+function bindBookmarks(root = document){
+  $$("[data-bm]", root).forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      const saved = MyList.toggle({ id: Number(btn.dataset.id), type: btn.dataset.type, title: btn.dataset.title, poster: btn.dataset.poster, year: btn.dataset.year, rate: btn.dataset.rate });
+      $$(`[data-bm][data-id="${btn.dataset.id}"][data-type="${btn.dataset.type}"]`).forEach(b => b.classList.toggle("saved", saved));
+    });
+  });
+}
+
+const skPosters = (n, cls="") => Array.from({length:n}, () => `<div class="${cls} sk sk-poster"></div>`).join("");
+
+function demoRow(title, seed){
+  const items = DEMO.items.slice(seed % DEMO.items.length).concat(DEMO.items).slice(0, 12)
+    .map(i => Object.assign({ id: 0, poster: null, rate: null, rawTitle: i.title, title: esc(i.title) }, i, { demo: true }));
+  return `<div class="section-head"><h2>${esc(title)}</h2></div>
+    <div class="row">${items.map(i => cardHTML(i, { demo: true })).join("")}</div>`;
+}
+
+function demoNotice(extra){
+  return `<div class="notice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
+    <div><b>Demo mode.</b> Add your TMDB API key and Firebase project to unlock real movies, shows and playback.
+    <div class="nact"><a href="#/setup">Open Setup →</a></div>${extra||""}</div></div>`;
+}
+
+function errorBox(msg, retryHash){
+  return `<div class="empty"><div class="eimg"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+    <h2>Something went wrong</h2><p>${esc(msg)}</p>
+    <button class="btn btn-glass" onclick="location.reload()">Retry</button></div>`;
+}
+
+/* ------------------------------------------------------------------
+   10) ROUTER
+------------------------------------------------------------------- */
+const VIEW_MAP = {
+  home:   { nav: "home" },
+  browse: null, // nav decided by kind
+  search: { nav: "search" },
+  mylist: { nav: "mylist" },
+  info:   null,
+  watch:  null,
+  setup:  { nav: null }
+};
+function setNav(key){
+  $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === key));
+}
+function parseRoute(){
+  let h = location.hash.replace(/^#/, "") || "/home";
+  if (h[0] !== "/") h = "/" + h;
+  let m;
+  if (m = h.match(/^\/(home)?\/?$/)) return { view: "home" };
+  if (m = h.match(/^\/movies$/)) return { view: "browse", kind: "movie" };
+  if (m = h.match(/^\/tv$/)) return { view: "browse", kind: "tv" };
+  if (m = h.match(/^\/search(?:\?q=(.*))?$/)) return { view: "search", q: decodeURIComponent(m[1] || "") };
+  if (m = h.match(/^\/mylist$/)) return { view: "mylist" };
+  if (m = h.match(/^\/info\/(movie|tv)\/(\d+)$/)) return { view: "info", kind: m[1], id: Number(m[2]) };
+  if (m = h.match(/^\/watch\/movie\/(\d+)$/)) return { view: "watch", kind: "movie", id: Number(m[1]) };
+  if (m = h.match(/^\/watch\/tv\/(\d+)(?:\/(\d+))?(?:\/(\d+))?$/)) return { view: "watch", kind: "tv", id: Number(m[1]), s: Number(m[2] || 1), e: Number(m[3] || 1) };
+  if (m = h.match(/^\/setup$/)) return { view: "setup" };
+  return { view: "home" };
+}
+let CURRENT_ROUTE = null;
+async function route(){
+  const r = parseRoute();
+  CURRENT_ROUTE = r;
+  closeModal();
+  clearAdTimers();
+  window.scrollTo(0, 0);
+  const navKey = r.view === "browse" ? (r.kind === "tv" ? "tv" : "movies")
+    : r.view === "info" || r.view === "watch" ? (r.kind === "tv" ? "tv" : "movies")
+    : (VIEW_MAP[r.view] && VIEW_MAP[r.view].nav);
+  setNav(navKey);
+  document.title = `${S.siteName} — Stream Movies & TV Shows`;
+  const VIEWS = { home: viewHome, browse: viewBrowse, search: viewSearch, mylist: viewMyList, info: viewInfo, watch: viewWatch, setup: viewSetup };
+  try{ await VIEWS[r.view](r); }
+  catch(err){ $("#view").innerHTML = errorBox(err && err.message ? err.message : "Unknown error"); }
+}
+window.addEventListener("hashchange", route);
+$("#topsettings").addEventListener("click", () => { location.hash = "#/setup"; });
+</script>
+<script>
+/* ------------------------------------------------------------------
+   11) VIEWS · HOME
+------------------------------------------------------------------- */
+function heroHTML(n){
+  return `<div class="hero">
+    <div class="backdrop"><img src="${IMG(n.backdrop, "w1280")}" alt="" fetchpriority="high"></div>
+    <div class="hero-content">
+      <span class="tagline">${esc(S.tagline)}</span>
+      <h1>${n.title}</h1>
+      <div class="meta">
+        ${n.rate ? `<span class="chip rating-pill"><svg viewBox="0 0 24 24" style="fill:#ffd166;stroke:none"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>${n.rate}</span>` : ""}
+        ${n.year ? `<span class="chip">${n.year}</span>` : ""}
+        <span class="chip">${n.type === "tv" ? "Series" : "Movie"}</span>
+        <span class="chip">HD</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="#/watch/${n.type}/${n.id}${n.type === "tv" ? "/1/1" : ""}"><svg viewBox="0 0 24 24"><path d="M6 4.5c0-.9 1-1.5 1.8-1L19 10a1.2 1.2 0 0 1 0 2L7.8 19.5c-.8.5-1.8-.1-1.8-1v-14Z" fill="currentColor" stroke="none"/></svg>Play</a>
+        <a class="btn btn-glass" href="#/info/${n.type}/${n.id}">More Info</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function continueRow(){
+  const items = Continue.all();
+  if (!items.length) return "";
+  return `<div class="section-head"><h2>Continue Watching</h2></div>
+  <div class="row" id="row-cw">${items.map(i => `
+    <a class="card" href="#/watch/${i.type}/${i.id}${i.type === "tv" ? "/" + (i.s||1) + "/" + (i.e||1) : ""}">
+      <div class="poster">${i.poster ? `<img src="${IMG(i.poster,"w342")}" alt="" loading="lazy">` : `<div class="demo-poster" style="background:linear-gradient(150deg,#241b47,#4b3a8f)">${esc(i.title)}</div>`}
+        <span class="badge4k">S${i.s||1}·E${i.e||1}</span>
+        <button class="bm" data-cw-remove data-id="${i.id}" data-type="${i.type}" aria-label="remove"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="title">${esc(i.title)}</div>
+      <div class="sub">${i.type === "tv" ? `S${i.s||1} E${i.e||1}` : "Movie"}</div>
+    </a>`).join("")}</div>`;
+}
+
+async function viewHome(){
+  const v = $("#view");
+  const rows = [
+    ["row-tr", "Trending Now", "/trending/all/day", {}],
+    ["row-pm", "Popular Movies", "/movie/popular", {}],
+    ["row-trm", "Top Rated Movies", "/movie/top_rated", {}],
+    ["row-ptv", "Popular TV Shows", "/tv/popular", {}],
+    ["row-at", "Airing Today", "/tv/airing_today", {}],
+    ["row-up", "Upcoming Movies", "/movie/upcoming", {}]
+  ];
+  const rowsHtml = rows.map(([id, t]) => `<div class="section-head"><h2>${esc(t)}</h2></div><div class="row" id="${id}">${skPosters(8)}</div>`);
+  const rowsBlock = rowsHtml.slice(0, 2).join("") + adPh("middle") + rowsHtml.slice(2).join("");
+  v.innerHTML = `${adPh("top")}
+    ${S.tmdbApiKey ? "" : demoNotice()}
+    <section id="hero"><div class="hero" style="min-height:280px"><div class="backdrop"></div><div class="hero-content"><div style="padding:40px 0">${skPosters(1)}</div></div></div></section>
+    ${continueRow()}
+    ${rowsBlock}
+    ${adPh("bottom")}`;
+  mountAds("home");
+  bindCWRemove();
+  if (!S.tmdbApiKey){
+    const h = DEMO.hero;
+    $("#hero").outerHTML = `<section class="hero" style="min-height:52vh">
+      <div class="backdrop" style="background:
+        radial-gradient(60% 80% at 70% 20%, rgba(124,92,255,.5), transparent 60%),
+        radial-gradient(50% 70% at 20% 30%, rgba(47,216,254,.4), transparent 60%),
+        linear-gradient(160deg,#0c1030,#131740)"></div>
+      <div class="hero-content">
+        <span class="tagline">Demo mode · Liquid Glass UI</span>
+        <h1>${esc(h.title)}</h1>
+        <div class="meta"><span class="chip rating-pill"><svg viewBox="0 0 24 24" style="fill:#ffd166;stroke:none"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>${h.rating}</span><span class="chip">${h.year}</span><span class="chip">Movie</span><span class="chip">HD</span></div>
+        <div class="actions"><a class="btn btn-primary" href="#/setup"><svg viewBox="0 0 24 24"><path d="M6 4.5c0-.9 1-1.5 1.8-1L19 10a1.2 1.2 0 0 1 0 2L7.8 19.5c-.8.5-1.8-.1-1.8-1v-14Z" fill="currentColor" stroke="none"/></svg>Get Started</a><a class="btn btn-glass" href="#/setup">Setup Guide</a></div>
+      </div></section>`;
+    $$("#view .row").forEach((row, idx) => { row.innerHTML = DEMO.items.slice(idx % 6).concat(DEMO.items).slice(0, 12).map(i => DEMO.demoCard(i)).join(""); });
+    mountAds("home");
+    return;
+  }
+  try{
+    const trend = await tmdb("/trending/all/day");
+    const items = (trend.results || []).filter(x => x.media_type !== "person" && x.backdrop_path);
+    if (items.length) $("#hero").outerHTML = heroHTML(normalize(items[0]));
+    const fill = (id, path, params) => {
+      const el = $("#" + id); if (!el) return;
+      tmdb(path, params).then(data => {
+        const list = (data.results || []).filter(x => x.media_type !== "person").map(normalize);
+        el.outerHTML = `<div class="row">${list.map(n => cardHTML(n, { hd: true })).join("")}</div>`;
+        bindBookmarks(document);
+      }).catch(() => { el.outerHTML = ""; });
+    };
+    rows.forEach(([id, , path, params]) => fill(id, path, params));
+  }catch(err){
+    $("#hero").outerHTML = `<section class="hero" style="min-height:240px"><div class="hero-content"><h1 style="font-size:26px">Welcome to ${esc(S.siteName)}</h1><p style="color:var(--dim);font-size:13px;margin-top:8px">${esc(err.code === "bad-key" ? "Your TMDB API key was rejected (401). Check settings/app → tmdbApiKey." : "Could not load content right now. Check your connection.")}</p></div></section>`;
+    $$("#view .row").forEach(el => el.outerHTML = "");
+  }
+}
+function bindCWRemove(){
+  $$("[data-cw-remove]").forEach(b => b.addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    Continue.remove(Number(b.dataset.id), b.dataset.type);
+    toast("Removed from Continue Watching");
+    route();
+  }));
+}
+
+/* ------------------------------------------------------------------
+   12) VIEWS · BROWSE (Movies / TV Shows)
+------------------------------------------------------------------- */
+async function viewBrowse(r){
+  const kind = r.kind, pageKey = kind === "tv" ? "tv" : "movies";
+  const v = $("#view");
+  const sorts = kind === "tv"
+    ? [["popularity.desc","Popular"],["first_air_date.desc","Newest"],["vote_average.desc","Top Rated"],["vote_count.desc","Most Voted"]]
+    : [["popularity.desc","Popular"],["primary_release_date.desc","Newest"],["vote_average.desc","Top Rated"],["revenue.desc","Box Office"]];
+  v.innerHTML = `${adPh("top")}
+    ${S.tmdbApiKey ? "" : demoNotice()}
+    <div class="page-head"><h1>${kind === "tv" ? "TV Shows" : "Movies"}</h1>
+      <select class="select-inline" id="bsort">${sorts.map(([v2, l]) => `<option value="${v2}">${l}</option>`).join("")}</select></div>
+    <div class="chip-row" id="bgenres"><span class="chip on">All</span>${skPosters(1)}</div>
+    <div class="grid" id="bgrid">${skPosters(12)}</div>
+    <div id="bsentinel" style="height:10px"></div>
+    ${adPh("middle")}
+    <div class="grid" id="bgrid2" style="padding-top:0"></div>
+    ${adPh("bottom")}`;
+  mountAds(pageKey);
+  if (!S.tmdbApiKey){
+    $("#bgenres").innerHTML = `<span class="chip on">All</span><span class="chip">Action</span><span class="chip">Drama</span><span class="chip">Sci-Fi</span>`;
+    $("#bgrid").innerHTML = DEMO.items.map(i => DEMO.demoCard(i)).join("");
+    $("#bgrid2").innerHTML = "";
+    $("#bsentinel").style.display = "none";
+    return;
+  }
+  let genres = [];
+  try{ const g = await tmdb(`/genre/${kind}/list`); genres = g.genres || []; }catch(e){}
+  $("#bgenres").innerHTML = `<span class="chip on" data-genre="">All</span>` + genres.map(g => `<span class="chip" data-genre="${g.id}">${esc(g.name)}</span>`).join("");
+  const state = { genre: "", sort: sorts[0][0], page: 1, loading: false, done: false, target: $("#bgrid") };
+  async function loadPage(){
+    if (state.loading || state.done) return;
+    state.loading = true;
+    const path = kind === "tv" ? "/discover/tv" : "/discover/movie";
+    const params = { sort_by: state.sort, page: state.page, with_genres: state.genre || undefined, "vote_count.gte": state.sort.startsWith("vote_average") ? 200 : undefined };
+    try{
+      const data = await tmdb(path, params);
+      const list = (data.results || []).map(normalize);
+      if (state.page === 1) state.target.innerHTML = "";
+      if (!list.length){ state.done = true; state.loading = false; if (!state.target.children.length) state.target.innerHTML = `<div class="empty" style="grid-column:1/-1"><h2>Nothing found</h2><p>Try another genre or sort option.</p></div>`; return; }
+      state.target.insertAdjacentHTML("beforeend", list.map(n => cardHTML(n, { hd: true })).join(""));
+      bindBookmarks(document);
+      state.page++;
+      if (data.total_pages && state.page > data.total_pages) state.done = true;
+    }catch(err){
+      state.target.innerHTML = errorBox(err.code === "bad-key" ? "TMDB rejected your API key (401)." : "Could not load titles. Check your connection.");
+      state.done = true;
+    }
+    state.loading = false;
+  }
+  $("#bgenres").addEventListener("click", e => {
+    const chip = e.target.closest("[data-genre]"); if (!chip) return;
+    $$("#bgenres .chip").forEach(c => c.classList.remove("on")); chip.classList.add("on");
+    state.genre = chip.dataset.genre; state.page = 1; state.done = false;
+    $("#bgrid").innerHTML = skPosters(12); $("#bgrid2").innerHTML = ""; state.target = $("#bgrid");
+    loadPage();
+  });
+  $("#bsort").addEventListener("change", e => {
+    state.sort = e.target.value; state.page = 1; state.done = false;
+    $("#bgrid").innerHTML = skPosters(12); $("#bgrid2").innerHTML = ""; state.target = $("#bgrid");
+    loadPage();
+  });
+  const io = new IntersectionObserver(entries => { if (entries[0].isIntersecting){
+    if (state.target === $("#bgrid") && !state.done && state.page > 1) { state.target = $("#bgrid2"); }
+    loadPage();
+  } }, { rootMargin: "600px" });
+  io.observe($("#bsentinel"));
+  loadPage();
+}
+
+/* ------------------------------------------------------------------
+   13) VIEWS · SEARCH
+------------------------------------------------------------------- */
+async function viewSearch(r){
+  const v = $("#view");
+  v.innerHTML = `${adPh("top")}
+    ${S.tmdbApiKey ? "" : demoNotice()}
+    <div class="search-hero">
+      <h1>Ready for an adventure?</h1>
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="sinput" type="search" placeholder="Search movies, shows…" value="${esc(r.q || "")}" autocomplete="off" enterkeyhint="search">
+        <button class="btn btn-primary go" id="sgo" style="padding:9px 16px">Search</button>
+      </div>
+    </div>
+    <div id="sres">
+      <div class="section-head"><h2>Trending Today</h2></div>
+      <div class="grid" id="strend">${skPosters(10)}</div>
+    </div>
+    ${adPh("middle")}
+    <div id="sres2"></div>
+    ${adPh("bottom")}`;
+  mountAds("search");
+  if (!S.tmdbApiKey){
+    $("#strend").innerHTML = DEMO.items.map(i => DEMO.demoCard(i)).join("");
+    const inp = $("#sinput");
+    inp.addEventListener("input", debounce(() => {
+      const q = inp.value.trim();
+      $("#sres").innerHTML = q ? `<div class="section-head"><h2>Results for "${esc(q)}"</h2></div><div class="notice" style="margin:10px 16px">Search is disabled in demo mode — add your TMDB API key in <a href="#/setup" style="color:#c9bfff">Setup</a>.</div>` : `<div class="section-head"><h2>Trending Today</h2></div><div class="grid" id="strend">${DEMO.items.map(i => DEMO.demoCard(i)).join("")}</div>`;
+    }, 300));
+    return;
+  }
+  // trending suggestions while empty
+  tmdb("/trending/all/day").then(data => {
+    const cur = $("#strend"); if (!cur) return;
+    cur.outerHTML = `<div class="grid" id="strend">${(data.results||[]).filter(x => x.media_type !== "person").slice(0, 20).map(n => cardHTML(normalize(n), { hd: true })).join("")}</div>`;
+    bindBookmarks(document);
+  }).catch(() => { const cur = $("#strend"); if (cur) cur.innerHTML = ""; });
+
+  async function doSearch(q){
+    const res = $("#sres"); if (!res) return;
+    if (!q){ $("#sgo").blur(); route(); return; }
+    res.innerHTML = `<div class="section-head"><h2>Searching…</h2></div><div class="grid">${skPosters(10)}</div>`;
+    try{
+      const data = await tmdb("/search/multi", { query: q, include_adult: false });
+      const list = (data.results || []).filter(x => x.media_type !== "person").map(normalize);
+      res.innerHTML = list.length
+        ? `<div class="section-head"><h2>Results for "${esc(q)}"</h2><span class="sub">${data.total_results} found</span></div><div class="grid">${list.map(n => cardHTML(n, { hd: true })).join("")}</div>`
+        : `<div class="empty"><div class="eimg"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h2>No results</h2><p>Nothing matched "${esc(q)}". Try a different spelling.</p></div>`;
+      bindBookmarks(document);
+    }catch(err){
+      res.innerHTML = errorBox(err.code === "bad-key" ? "TMDB rejected your API key (401)." : "Search failed. Check your connection.");
+    }
+  }
+  $("#sinput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(e.target.value.trim()); });
+  $("#sinput").addEventListener("input", debounce(e => { const q = e.target.value.trim(); if (q.length >= 2) doSearch(q); }, 550));
+  $("#sgo").addEventListener("click", () => doSearch($("#sinput").value.trim()));
+}
+
+/* ------------------------------------------------------------------
+   14) VIEWS · MY LIST
+------------------------------------------------------------------- */
+async function viewMyList(){
+  const v = $("#view");
+  const items = MyList.all();
+  v.innerHTML = `${adPh("top")}
+    <div class="page-head"><h1>My List</h1><span class="sub">${items.length ? items.length + " saved" : ""}</span></div>
+    ${items.length ? `<div class="grid" id="mlgrid">${items.map(i => cardHTML({ id: i.id, type: i.type, title: esc(i.title), rawTitle: i.title, poster: i.poster, year: i.year || "", rate: i.rate || null }, { hd: false })).join("")}</div>
+      <div class="ad-ph" data-adpos="middle" style="display:block"></div>
+      ${adPh("bottom")}`
+    : `<div class="empty">
+        <div class="eimg"><svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/></svg></div>
+        <h2>Your list is empty</h2>
+        <p>Tap the bookmark icon on any poster or details page to save it here — your list stays on this device.</p>
+        <a class="btn btn-primary" href="#/home">Browse content</a>
+      </div>`}`;
+  mountAds("mylist");
+  bindBookmarks(document);
+}
+</script>
+<script>
+/* ------------------------------------------------------------------
+   15) VIEWS · INFO (movie & tv details)
+------------------------------------------------------------------- */
+function goBack(){ if (history.length > 1) history.back(); else location.hash = "#/home"; }
+
+async function viewInfo(r){
+  const v = $("#view"), kind = r.kind, id = r.id;
+  if (!S.tmdbApiKey){
+    v.innerHTML = `${adPh("top")}${demoNotice()}<div class="empty"><div class="eimg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg></div><h2>Details unavailable in demo mode</h2><p>Add your TMDB API key in Setup to browse real movies and shows.</p><a class="btn btn-primary" href="#/setup">Open Setup</a></div>${adPh("middle")}${adPh("bottom")}`;
+    mountAds("info"); return;
+  }
+  v.innerHTML = `<button class="floatback" onclick="goBack()" aria-label="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div class="info-hero" style="min-height:300px"><div class="info-hero-inner"><div class="sk" style="width:118px;aspect-ratio:2/3"></div><div style="flex:1;padding-bottom:8px">${skPosters(1)}</div></div></div>
+    ${adPh("top")}
+    <div id="idetail">${skPosters(1)}</div>
+    ${adPh("middle")}
+    <div id="imore"></div>
+    ${adPh("bottom")}`;
+  mountAds("info");
+  let d;
+  try{
+    d = await tmdb(`/${kind}/${id}`, { append_to_response: "credits,videos,recommendations" });
+  }catch(err){ $("#idetail").innerHTML = errorBox(err.code === "bad-key" ? "TMDB rejected your API key (401)." : "Could not load this title."); return; }
+  const n = normalize(d);
+  const saved = MyList.has(id, kind);
+  let cert = "";
+  if (kind === "movie"){ try{ const us = ((d.release_dates||{}).results||[]).find(x => x.iso_3166_1 === "US"); cert = us && us.release_dates.find(x => x.certification) ? us.release_dates.find(x => x.certification).certification : ""; }catch(e){} }
+  const runtime = kind === "movie" ? d.runtime : ((d.episode_run_time||[])[0] || "");
+  const last = kind === "tv" ? Continue.lastOf(id, "tv") : null;
+  const playHref = kind === "movie" ? `#/watch/movie/${id}` : `#/watch/tv/${id}/${last ? last.s : 1}/${last ? last.e : 1}`;
+  const videos = ((d.videos||{}).results||[]).filter(x => x.site === "YouTube").slice(0, 8);
+  const cast = ((d.credits||{}).cast||[]).slice(0, 14);
+  const recs = ((d.recommendations||{}).results||[]).filter(x => x.media_type !== "person").slice(0, 14);
+  const seasons = kind === "tv" ? (d.seasons||[]).filter(s2 => s2.season_number > 0) : [];
+  const facts = [];
+  facts.push(`<span class="fact rating-pill"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>${n.rate || "—"}</span>`);
+  facts.push(`<span class="fact">${n.year || "—"}</span>`);
+  if (runtime) facts.push(`<span class="fact">${kind === "movie" ? runtime + " min" : runtime + "m/ep"}</span>`);
+  if (kind === "tv" && d.number_of_seasons) facts.push(`<span class="fact">${d.number_of_seasons} season${d.number_of_seasons > 1 ? "s" : ""}</span>`);
+  if (cert) facts.push(`<span class="fact cert">${esc(cert)}</span>`);
+  facts.push(`<span class="fact">HD</span>`);
+  $("#info-hero-not") ; // no-op
+  v.querySelector(".info-hero").outerHTML = `
+    <div class="info-hero">
+      <div class="backdrop">${d.backdrop_path ? `<img src="${IMG(d.backdrop,"w1280")}" alt="">` : ""}</div>
+      <div class="info-hero-inner">
+        <div class="info-poster">${n.poster ? `<img src="${IMG(n.poster,"w500")}" alt="">` : ""}</div>
+        <div class="info-head">
+          <h1>${n.title}</h1>
+          <div class="facts">${facts.join("")}</div>
+          <div class="info-actions">
+            <a class="btn btn-primary" href="${playHref}"><svg viewBox="0 0 24 24"><path d="M6 4.5c0-.9 1-1.5 1.8-1L19 10a1.2 1.2 0 0 1 0 2L7.8 19.5c-.8.5-1.8-.1-1.8-1v-14Z" fill="currentColor" stroke="none"/></svg>Play</a>
+            <button class="roundbtn ${saved?"saved":""}" data-bm data-id="${id}" data-type="${kind}" data-title="${esc(n.rawTitle)}" data-poster="${esc(n.poster||"")}" data-year="${n.year}" data-rate="${n.rate||""}" aria-label="My List"><svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/></svg></button>
+            ${videos.length ? `<button class="roundbtn" onclick='openModal("${esc(videos[0].key)}")' aria-label="trailer"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg></button>` : ""}
+            <button class="roundbtn" onclick="shareThis()" aria-label="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  const genres = (d.genres||[]).map(g => `<span class="chip">${esc(g.name)}</span>`).join("");
+  $("#idetail").innerHTML = `
+    <div class="overview clamped" id="ovw"><h3>Storyline</h3><p>${esc(d.overview || "No synopsis available for this title yet.")}</p>
+      <div class="genre-tags">${genres}</div>
+      <button class="morebtn" id="morebtn" style="display:none">Read more ▾</button>
+    </div>
+    <div class="detail-cards">
+      <div class="dc glass-soft"><div class="k">Status</div><div class="v">${esc(d.status || "—")}</div></div>
+      <div class="dc glass-soft"><div class="k">Language</div><div class="v">${esc(((d.spoken_languages||[])[0]||{}).english_name || d.original_language || "—")}</div></div>
+      ${kind === "movie" ? `<div class="dc glass-soft"><div class="k">Budget</div><div class="v">${d.budget ? "$" + d.budget.toLocaleString("en-US") : "—"}</div></div>
+      <div class="dc glass-soft"><div class="k">Revenue</div><div class="v">${d.revenue ? "$" + d.revenue.toLocaleString("en-US") : "—"}</div></div>`
+      : `<div class="dc glass-soft"><div class="k">Episodes</div><div class="v">${d.number_of_episodes || "—"}</div></div>
+      <div class="dc glass-soft"><div class="k">First aired</div><div class="v">${n.year || "—"}</div></div>`}
+      <div class="dc glass-soft"><div class="k">${kind === "movie" ? "Release" : "Last episode"}</div><div class="v">${esc(kind === "movie" ? (d.release_date || "—") : (((d.last_episode_to_air||{}).air_date) || "—"))}</div></div>
+    </div>
+    ${cast.length ? `<div class="section-head"><h2>Cast</h2></div>
+    <div class="cast-row">${cast.map(c => `<div class="person">
+      <div class="pimg">${c.profile_path ? `<img src="${IMG(c.profile_path,"w185")}" alt="" loading="lazy">` : ""}</div>
+      <div class="pname">${esc(c.name)}</div><div class="prole">${esc(c.character || c.job || "")}</div>
+    </div>`).join("")}</div>` : ""}`;
+  const more = [];
+  if (kind === "tv" && seasons.length) more.push(`
+    <div class="section-head"><h2>Seasons</h2></div>
+    <div class="row">${seasons.map(s2 => `<a class="card" href="#/watch/tv/${id}/${s2.season_number}/1">
+      <div class="poster">${s2.poster_path ? `<img src="${IMG(s2.poster_path,"w342")}" alt="" loading="lazy">` : ""}<span class="badge4k">S${s2.season_number}</span></div>
+      <div class="title">${esc(s2.name)}</div><div class="sub">${s2.episode_count || "?"} episodes${s2.air_date ? " · " + year(s2.air_date) : ""}</div>
+    </a>`).join("")}</div>`);
+  if (videos.length) more.push(`
+    <div class="section-head"><h2>Trailers & Clips</h2></div>
+    <div class="trailer-row">${videos.map(t => `<button class="trailer-card" onclick='openModal("${esc(t.key)}")'>
+      <img src="https://img.youtube.com/vi/${esc(t.key)}/hqdefault.jpg" alt="" loading="lazy">
+      <span class="playov"><svg viewBox="0 0 24 24"><path d="M6 4.5c0-.9 1-1.5 1.8-1L19 10a1.2 1.2 0 0 1 0 2L7.8 19.5c-.8.5-1.8-.1-1.8-1v-14Z"/></svg></span>
+      <span class="tname">${esc(t.name)}</span>
+    </button>`).join("")}</div>`);
+  if (recs.length) more.push(`
+    <div class="section-head"><h2>You Might Also Like</h2></div>
+    <div class="row">${recs.map(x => cardHTML(normalize(x), { hd: true })).join("")}</div>`);
+  $("#imore").innerHTML = more.join("");
+  bindBookmarks(document);
+  // read-more toggle
+  const ov = $("#ovw"), mb = $("#morebtn");
+  if (ov && mb){ requestAnimationFrame(() => { if (ov.scrollHeight > ov.clientHeight + 30) mb.style.display = "inline-flex"; }); mb.addEventListener("click", () => { ov.classList.remove("clamped"); mb.remove(); }); }
+}
+function shareThis(){
+  const url = location.href;
+  if (navigator.share) navigator.share({ title: S.siteName, url }).catch(() => {});
+  else { try{ navigator.clipboard.writeText(url); toast("Link copied ✓"); }catch(e){ toast(url); } }
+}
+
+/* ------------------------------------------------------------------
+   16) VIEWS · WATCH (player pages)
+------------------------------------------------------------------- */
+function buildEmbed(kind, id, s, e){
+  let url = kind === "tv" ? (S.tvEmbedUrl || "") : (S.movieEmbedUrl || "");
+  url = url.split("{id}").join(id).split("{season}").join(s || 1).split("{episode}").join(e || 1);
+  if (S.playerParams) url += (url.includes("?") ? "&" : "?") + S.playerParams;
+  return url;
+}
+
+async function viewWatch(r){
+  const v = $("#view"), kind = r.kind, id = r.id;
+  if (!S.tmdbApiKey){
+    v.innerHTML = `${adPh("top")}${demoNotice()}<div class="empty"><h2>Player unavailable in demo mode</h2><p>Add your TMDB API key + AutoEmbed settings in Setup to start streaming.</p><a class="btn btn-primary" href="#/setup">Open Setup</a></div>${adPh("middle")}${adPh("bottom")}`;
+    mountAds("watch"); return;
+  }
+  let d;
+  try{ d = await tmdb(`/${kind}/${id}`, { append_to_response: "recommendations" }); }
+  catch(err){ $("#view").innerHTML = errorBox(err.code === "bad-key" ? "TMDB rejected your API key (401)." : "Could not load this title."); return; }
+  const n = normalize(d);
+  let epName = "", epAir = "";
+  let seasonData = null;
+  if (kind === "tv"){
+    try{ seasonData = await tmdb(`/tv/${id}/season/${r.s}`); }catch(e){}
+    const ep = seasonData && seasonData.episodes ? seasonData.episodes[r.e - 1] : null;
+    if (ep){ epName = ep.name || ""; epAir = ep.air_date || ""; }
+  }
+  document.title = `${n.rawTitle}${kind === "tv" ? ` · S${r.s} E${r.e}` : ""} — ${S.siteName}`;
+  Continue.save({ id, type: kind, title: n.rawTitle, poster: n.poster, backdrop: n.backdrop, s: r.s || 1, e: r.e || 1, epName });
+  const sub = kind === "tv" ? `Season ${r.s} · Episode ${r.e}${epName ? " · " + esc(epName) : ""}` : esc(n.year || "");
+  v.innerHTML = `
+    <div class="watch-top">
+      <button class="back" onclick="goBack()" aria-label="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="wt"><div class="t">${n.title}</div><div class="s">${sub}</div></div>
+    </div>
+    ${adPh("top")}
+    <div class="player-shell">
+      <div class="player">
+        <iframe id="pframe" src="${esc(buildEmbed(kind, id, r.s, r.e))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe>
+        <div class="pload" style="pointer-events:none">Connecting to source…</div>
+      </div>
+      <div class="pserver"><span class="dot"></span> Source: AutoEmbed · Servers are provided by third parties — if playback fails, try again shortly or switch episodes.</div>
+    </div>
+    <div class="watch-actions">
+      <button class="roundbtn ${MyList.has(id, kind) ? "saved" : ""}" data-bm data-id="${id}" data-type="${kind}" data-title="${esc(n.rawTitle)}" data-poster="${esc(n.poster||"")}" data-year="${n.year}" data-rate="${n.rate||""}" aria-label="My List"><svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/></svg></button>
+      <button class="roundbtn" onclick="shareThis()" aria-label="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      <a class="btn btn-glass" href="#/info/${kind}/${id}">Details</a>
+      ${kind === "movie" && d.runtime ? `<span class="chip" style="align-self:center">${d.runtime} min</span>` : ""}
+    </div>
+    ${kind === "tv" ? `<div class="episodes-wrap">
+      <div class="section-head"><h2>Seasons</h2></div>
+      <div class="season-chips" id="sechips"></div>
+      <div class="section-head"><h2>Episodes <span class="sub" id="epcount"></span></h2></div>
+      <div class="ep-list" id="eplist">${skPosters(4)}</div>
+      <div class="next-bar" id="nextbar"></div>
+    </div>` : ""}
+    ${adPh("middle")}
+    <div id="wrecs"></div>
+    ${adPh("bottom")}`;
+  mountAds("watch");
+  bindBookmarks(document);
+  setTimeout(() => { const pl = $(".pload"); if (pl) pl.remove(); }, 4000);
+  // recommendations
+  const recs = ((d.recommendations||{}).results||[]).filter(x => x.media_type !== "person").slice(0, 14);
+  if (recs.length){
+    $("#wrecs").innerHTML = `<div class="section-head"><h2>You Might Also Like</h2></div><div class="row">${recs.map(x => cardHTML(normalize(x), { hd: true })).join("")}</div>`;
+    bindBookmarks(document);
+  }
+  if (kind === "tv") renderEpisodes(d, r);
+}
+async function renderEpisodes(d, r){
+  const seasons = (d.seasons||[]).filter(s2 => s2.season_number > 0);
+  $("#sechips").innerHTML = seasons.map(s2 => `<button class="chip ${s2.season_number === r.s ? "on" : ""}" data-season="${s2.season_number}">Season ${s2.season_number}</button>`).join("");
+  $("#sechips").addEventListener("click", e => {
+    const chip = e.target.closest("[data-season]"); if (!chip) return;
+    const s2 = Number(chip.dataset.season);
+    location.hash = `#/watch/tv/${r.id}/${s2}/1`;
+  });
+  try{
+    const sd = await tmdb(`/tv/${r.id}/season/${r.s}`);
+    const eps = sd.episodes || [];
+    $("#epcount").textContent = `· ${eps.length} episodes`;
+    $("#eplist").innerHTML = eps.map(ep => `
+      <a class="ep-card glass-soft ${ep.episode_number === r.e ? "current" : ""}" href="#/watch/tv/${r.id}/${r.s}/${ep.episode_number}">
+        <div class="still">${ep.still_path ? `<img src="${IMG(ep.still_path,"w300")}" alt="" loading="lazy">` : ""}<span class="epnum">E${ep.episode_number}</span></div>
+        <div class="epinfo"><div class="n">${esc(ep.name || "Episode " + ep.episode_number)}</div>
+        <div class="d">${esc(ep.air_date || "")} ${ep.overview ? "· " + esc(ep.overview.slice(0, 110)) : ""}</div></div>
+        ${ep.episode_number === r.e ? `<span class="current-mark">▶</span>` : ""}
+      </a>`).join("");
+    const next = r.e < eps.length ? r.e + 1 : null, prev = r.e > 1 ? r.e - 1 : null;
+    $("#nextbar").innerHTML = `${prev ? `<a class="btn btn-glass" href="#/watch/tv/${r.id}/${r.s}/${prev}">← Prev episode</a>` : ""}
+      ${next ? `<a class="btn btn-primary" href="#/watch/tv/${r.id}/${r.s}/${next}">Next episode →</a>` : ""}`;
+  }catch(err){
+    $("#eplist").innerHTML = `<div class="empty" style="padding:20px"><h2>Episodes unavailable</h2><p>This season may not be listed on TMDB yet.</p></div>`;
+  }
+}
+
+/* ------------------------------------------------------------------
+   17) VIEWS · SETUP (first-run + backend console helper)
+------------------------------------------------------------------- */
+async function viewSetup(){
+  const v = $("#view");
+  const cfgOK = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+  v.innerHTML = `
+  <div class="setup-wrap">
+    <div class="page-head" style="padding-left:0;padding-right:0"><div><h1>Setup & Backend</h1>
+      <span class="sub">Firebase remote configuration · TMDB · AutoEmbed · Ads</span></div></div>
+
+    <div class="setup-card glass">
+      <h3>1 · Firebase connection</h3>
+      <p class="hint">This app stores <b>all settings and ads</b> in a Firestore document: <code>settings/app</code>. Paste your firebaseConfig into <code>index.html</code> (top of the script block), then initialize the document below.</p>
+      <div class="kv">
+        <span class="k">Config pasted</span><span class="v">${cfgOK ? "✅ Yes" : "❌ No — edit index.html"}</span>
+        <span class="k">Firestore</span><span class="v">${FB.connected ? "✅ Connected" : "— Not connected"}</span>
+        ${FB.error ? `<span class="k">Status</span><span class="v" style="color:var(--dim2)">${esc(FB.error)}</span>` : ""}
+        <span class="k">TMDB key</span><span class="v">${S.tmdbApiKey ? "✅ Set" : "❌ Missing"}</span>
+        <span class="k">Embed · movies</span><span class="v">${esc(S.movieEmbedUrl)}</span>
+        <span class="k">Embed · tv</span><span class="v">${esc(S.tvEmbedUrl)}</span>
+      </div>
+      <h3 style="margin-top:16px">Initialize / update the backend document</h3>
+      <p class="hint">Paste JSON below (a ready-made copy ships as <code>firebase/seed-settings.json</code>) and press Save. It writes the <code>settings/app</code> document.</p>
+      <textarea class="code" id="seedbox" placeholder='{ "siteName": "Lumora", "tmdbApiKey": "…", "ads": { … } }'></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="seedsave">Save to Firebase</button>
+        <button class="btn btn-glass" id="seedexport">Export current settings</button>
+        <button class="btn btn-glass" id="seedreload">Reload backend</button>
+      </div>
+      <div id="seedstatus"></div>
+    </div>
+
+    <div class="setup-card glass">
+      <h3>2 · What the backend controls</h3>
+      <p class="hint">Edit anytime in <b>Firebase Console → Firestore → settings/app</b>:</p>
+      <div class="kv">
+        <span class="k">siteName / tagline</span><span class="v">Brand text in header & footer</span>
+        <span class="k">tmdbApiKey</span><span class="v">Your TMDB v3 API key (or set tmdbReadToken)</span>
+        <span class="k">movieEmbedUrl</span><span class="v">Template with <code>{id}</code></span>
+        <span class="k">tvEmbedUrl</span><span class="v">Template with <code>{id}</code>, <code>{season}</code>, <code>{episode}</code></span>
+        <span class="k">playerParams</span><span class="v">Extra player query params, e.g. <code>autoplay=0</code></span>
+        <span class="k">adsEnabled / showAdLabel</span><span class="v">Master switches for all ads</span>
+        <span class="k">ads.page.top|middle|bottom</span><span class="v">Pages: home, movies, tv, search, mylist, info, watch — each slot: enabled, format (html|image), code, imageUrl, linkUrl, height, refreshSec</span>
+      </div>
+    </div>
+
+    <div class="setup-card glass">
+      <h3>3 · Device tools</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-glass" id="clearcw">Clear Continue Watching</button>
+        <button class="btn btn-danger" id="clearml">Reset My List</button>
+      </div>
+    </div>
+  </div>`;
+  mountAds("info");
+  $("#seedsave").addEventListener("click", async () => {
+    const st = $("#seedstatus");
+    let data;
+    try{ data = JSON.parse($("#seedbox").value); }
+    catch(e){ st.innerHTML = `<div class="status-line err">Invalid JSON — check the syntax.</div>`; return; }
+    try{
+      await saveSettings(data);
+      st.innerHTML = `<div class="status-line ok">✅ Saved to Firestore (settings/app). Reloading…</div>`;
+      setTimeout(() => { initBackend().then(() => route()); }, 800);
+      $("#brand .word").textContent = S.siteName;
+    }catch(err){
+      st.innerHTML = `<div class="status-line err">${esc(err.message || String(err))}<br><br>If the document already exists, your security rules may block remote updates — edit it directly in Firebase Console → Firestore (Console always bypasses rules), or delete the document there first, then save here again.</div>`;
+    }
+  });
+  $("#seedexport").addEventListener("click", () => { $("#seedbox").value = JSON.stringify(S, null, 2); toast("Current settings exported below"); });
+  $("#seedreload").addEventListener("click", async () => { await initBackend(); toast(FB.connected ? "Backend reloaded ✓" : (FB.error || "Not connected")); route(); });
+  $("#clearcw").addEventListener("click", () => { LSG.set(Continue.key, []); toast("Continue Watching cleared"); });
+  $("#clearml").addEventListener("click", () => { LSG.set(MyList.key, []); toast("My List reset"); });
+}
+
+/* ------------------------------------------------------------------
+   18) FOOTER (injected)
+------------------------------------------------------------------- */
+document.body.insertAdjacentHTML("beforeend", `
+<footer>
+  <div class="fbrand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M6 4.5c0-.9 1-1.5 1.8-1L19 10a1.2 1.2 0 0 1 0 2L7.8 19.5c-.8.5-1.8-.1-1.8-1v-14Z"/></svg></span><span id="fbrandname">${esc(S.siteName)}</span></div>
+  <p>${esc(S.siteName)} does not host, store, or distribute any media files. All metadata is provided by TMDB and playback streams are sourced from third-party providers.</p>
+  <p class="tmdb-note">This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="https://www.themoviedb.org/" style="color:var(--dim)">themoviedb.org</a></p>
+  <div class="flinks"><a href="#/home">Home</a><a href="#/movies">Movies</a><a href="#/tv">TV Shows</a><a href="#/setup">Setup</a></div>
+</footer>`);
+
+/* ------------------------------------------------------------------
+   19) BOOT
+------------------------------------------------------------------- */
+function applyAccent(hex){
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  document.documentElement.style.setProperty("--acc", hex);
+  document.documentElement.style.setProperty("--accg", `rgba(${r},${g},${b},.45)`);
+}
+(async function boot(){
+  bindBookmarks(document);
+  applyAccent(S.accentColor);
+  route();                       // paint instantly (demo/defaults)
+  await initBackend();           // then apply remote settings
+  if (FB.connected){
+    $("#brand .word").textContent = S.siteName;
+    const fb = $("#fbrandname"); if (fb) fb.textContent = S.siteName;
+    document.title = `${S.siteName} — Stream Movies & TV Shows`;
+    applyAccent(S.accentColor);
+    route();                     // re-render with real config
+  } else if (FB.error){ console.info("[Lumora]", FB.error); }
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

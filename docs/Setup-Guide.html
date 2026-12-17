@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lumora — Complete Beginner Setup Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<style>
+@page { size: 720px 1020px; margin: 0; }
+:root{
+  --bg:#0a0d1c; --panel:#151a33; --panel2:#1b2142;
+  --text:#edefff; --dim:#9aa2c5; --line:rgba(255,255,255,.12);
+  --acc:#7c5cff; --acc2:#2fd8fe;
+}
+html, body{
+  margin:0; padding:0; width:720px; background:var(--bg); color:var(--text);
+  font-family:'Inter', sans-serif; font-size:14.5px; line-height:1.62;
+}
+@media screen{
+  html{ height:auto; display:flex; justify-content:center; background:#04050c; }
+  body{ transform:scale(1); transform-origin:top center; margin:20px auto; }
+}
+p, li, td, th, .body-text{ overflow-wrap:break-word; word-break:break-word; }
+img, svg{ max-width:100%; height:auto; }
+
+/* ---------- cover ---------- */
+.cover{
+  width:720px; height:1020px; box-sizing:border-box; break-after:page; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:center; padding:60px 64px; position:relative;
+  background:
+    radial-gradient(52% 42% at 78% 16%, rgba(124,92,255,.34), transparent 62%),
+    radial-gradient(46% 40% at 12% 82%, rgba(47,216,254,.22), transparent 62%),
+    linear-gradient(165deg, #0d1126 0%, #0a0d1c 55%, #0a0d1c 100%);
+}
+.cover .orb1{ position:absolute; top:-120px; right:-90px; width:340px; height:340px; border-radius:50%;
+  background:linear-gradient(140deg, rgba(124,92,255,.5), rgba(47,216,254,.28)); filter:blur(52px); }
+.cover .orb2{ position:absolute; bottom:60px; left:-110px; width:300px; height:300px; border-radius:50%;
+  background:linear-gradient(140deg, rgba(47,216,254,.24), rgba(124,92,255,.16)); filter:blur(56px); }
+.cover .tag{
+  display:inline-flex; align-self:flex-start; padding:7px 16px; border-radius:999px; font-size:11px; font-weight:800;
+  letter-spacing:2.5px; color:#e7e4ff; background:rgba(124,92,255,.3); position:relative;
+}
+.cover h1{
+  font-size:84px; font-weight:900; letter-spacing:-2px; line-height:.98; margin:26px 0 8px; position:relative;
+  background:linear-gradient(96deg, #ffffff 25%, #b9a8ff 62%, #7fe6ff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.cover h2{ font-size:23px; font-weight:600; color:var(--dim); margin:0 0 26px; letter-spacing:.2px; position:relative; }
+.cover .desc{ max-width:520px; color:var(--dim); font-size:14px; position:relative; }
+.cover .chips{ display:flex; flex-wrap:wrap; gap:9px; margin-top:26px; position:relative; max-width:100%; }
+.cover .chips span{ font-size:11.5px; font-weight:600; color:#cdd4f2; padding:7px 15px; border-radius:999px;
+  background:rgba(255,255,255,.09); }
+.cover .edition{
+  position:absolute; bottom:56px; left:64px; right:64px; display:flex; justify-content:space-between; align-items:center;
+  padding-top:18px; font-size:11px; letter-spacing:1.6px; color:var(--dim); text-transform:uppercase; font-weight:600;
+}
+
+/* ---------- flowing content ---------- */
+.main-content{ padding:56px 62px 44px; }
+.chapter-header{ break-after:avoid; break-inside:avoid; margin-top:26px; }
+.chapter-header:first-child{ margin-top:0; }
+.section-tag{ font-size:10.5px; font-weight:800; letter-spacing:2.4px; color:var(--acc2); text-transform:uppercase; }
+.section-title{ font-size:26px; font-weight:800; letter-spacing:-.4px; margin:7px 0 4px; }
+.divider{ width:64px; height:3px; border-radius:3px; background:linear-gradient(90deg, var(--acc), var(--acc2)); margin:12px 0 16px; }
+.body-text{ color:#c6cbe4; margin:0 0 12px; }
+.body-text b{ color:var(--text); }
+h3.sub{ font-size:16.5px; font-weight:800; margin:20px 0 8px; color:var(--text); break-after:avoid; }
+
+.card{ break-inside:avoid; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:15px 17px; margin:0 0 12px; }
+.card .ct{ font-weight:800; font-size:14.5px; margin-bottom:4px; }
+.card .cd{ color:var(--dim); font-size:13px; }
+
+.step{ break-inside:avoid; display:flex; gap:14px; background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; padding:14px 16px; margin:0 0 10px; }
+.step .n{ flex:0 0 auto; width:30px; height:30px; border-radius:999px; display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg, var(--acc), var(--acc2)); margin-top:2px; }
+.step .body{ min-width:0; }
+.step .st{ font-weight:800; font-size:14px; margin-bottom:3px; }
+.step .sd{ color:var(--dim); font-size:13px; }
+.step .sd b{ color:#dfe3f7; }
+
+.code{
+  font-family:'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size:11.5px; line-height:1.55;
+  background:#070a18; border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+  color:#c7d3ff; white-space:pre-wrap; overflow-wrap:break-word; word-break:break-all; margin:10px 0 14px; break-inside:avoid;
+}
+.note{ break-inside:avoid; border-left:3px solid var(--acc); background:rgba(124,92,255,.12);
+  border-radius:0 12px 12px 0; padding:11px 15px; font-size:13px; color:#c9cdf0; margin:0 0 12px; }
+.note b{ color:#e6e2ff; }
+.note.warn{ border-left-color:#ffb45c; background:rgba(255,180,92,.1); }
+
+table{ width:100%; border-collapse:collapse; table-layout:fixed; margin:10px 0 16px; font-size:12.5px; break-inside:auto; }
+th{ text-align:left; font-weight:800; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#b9c2e8;
+  padding:9px 10px; background:var(--panel2); border:1px solid var(--line); }
+td{ padding:9px 10px; border:1px solid var(--line); color:#c6cbe4; vertical-align:top; }
+tr:nth-child(even) td{ background:rgba(255,255,255,.025); }
+td.mono, .mono{ font-family:'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size:11px; color:#c7d3ff; word-break:break-all; }
+
+.grid2{ display:flex; flex-wrap:wrap; gap:12px; margin:0 0 12px; }
+.grid2 .card{ flex:1 1 300px; min-width:280px; max-width:100%; margin:0; }
+
+/* ---------- ending ---------- */
+.ending{
+  width:720px; height:1020px; box-sizing:border-box; break-before:page; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:center; padding:60px 64px; position:relative;
+  background:
+    radial-gradient(50% 40% at 20% 20%, rgba(124,92,255,.3), transparent 60%),
+    radial-gradient(44% 36% at 84% 78%, rgba(47,216,254,.2), transparent 62%),
+    linear-gradient(165deg, #0d1126, #0a0d1c);
+}
+.ending .big{ font-size:44px; font-weight:900; letter-spacing:-1px; line-height:1.08; margin-bottom:14px; }
+.ending .sub2{ color:var(--dim); font-size:14px; max-width:520px; margin-bottom:26px; }
+.check-item{ display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.check-item:last-of-type{ border-bottom:none; }
+.check-item .box{ flex:0 0 auto; width:20px; height:20px; border-radius:6px; border:1.5px solid rgba(124,92,255,.7);
+  background:rgba(124,92,255,.15); margin-top:2px; }
+.check-item .t{ font-size:13.5px; color:#c9cdf0; }
+.check-item .t b{ color:var(--text); }
+.links{ margin-top:28px; font-size:12px; color:var(--dim); }
+.links div{ padding:3px 0; }
+.links b{ color:#c7d3ff; font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="orb1"></div><div class="orb2"></div>
+  <div class="tag">SETUP GUIDE · VERSION 1.0</div>
+  <h1>Lumora</h1>
+  <h2>The Complete Beginner Guide</h2>
+  <div class="desc">Everything you need to launch your liquid-glass streaming app: connecting the Firebase backend, going live on GitHub Pages, configuring every ad slot, and shipping an Android APK — explained step by step, no coding experience required.</div>
+  <div class="chips">
+    <span>Firebase backend</span><span>GitHub Pages</span><span>TMDB API</span>
+    <span>AutoEmbed player</span><span>Ad slots (top / middle / bottom)</span><span>Android APK</span>
+  </div>
+  <div class="edition"><span>Lumora · Cinema in Liquid Glass</span><span>December 2026</span></div>
+</div>
+
+<!-- ============ CONTENT ============ -->
+<div class="main-content">
+
+  <!-- Chapter 0 -->
+  <div class="chapter-header">
+    <div class="section-tag">Before you begin</div>
+    <div class="section-title">What you received &amp; what you need</div>
+    <div class="divider"></div>
+  </div>
+  <p class="body-text">Inside the <b>Lumora-Streaming-App-v1.0.zip</b> file you received the complete application. The good news: it is a static app — one HTML file plus a few support files — so there is nothing to compile or install on your computer. You only need a browser to deploy everything.</p>
+  <div class="grid2">
+    <div class="card"><div class="ct">index.html</div><div class="cd">The entire app — design, pages, TMDB + AutoEmbed integration, Firebase connection and the ad engine live in this single file.</div></div>
+    <div class="card"><div class="ct">manifest.json · sw.js · icons/</div><div class="cd">Files that make Lumora an installable app (PWA) on Android, iPhone and desktop — required for APK packaging later.</div></div>
+    <div class="card"><div class="ct">firebase/ folder</div><div class="cd">seed-settings.json (your backend template), two security-rules files, and ad-examples.md with ready-made ad snippets.</div></div>
+    <div class="card"><div class="ct">.github/workflows/build-apk.yml</div><div class="cd">Optional automation that builds an Android APK for you on GitHub's servers every time you ask it to.</div></div>
+  </div>
+  <p class="body-text">You will need three free accounts before starting. Create them now, then follow Parts 1 – 4 in order — each part takes roughly 10 to 20 minutes.</p>
+  <table>
+    <colgroup><col style="width:30%"><col style="width:38%"><col style="width:32%"></colgroup>
+    <tr><th>Account</th><th>What it is used for</th><th>Sign up at</th></tr>
+    <tr><td><b>TMDB</b></td><td>Movie &amp; TV metadata: posters, titles, descriptions, cast, seasons</td><td class="mono">themoviedb.org</td></tr>
+    <tr><td><b>Firebase (Google)</b></td><td>Your remote backend: API key, player settings, all ad banners</td><td class="mono">console.firebase.google.com</td></tr>
+    <tr><td><b>GitHub</b></td><td>Free hosting of your app (GitHub Pages) and APK builds</td><td class="mono">github.com</td></tr>
+  </table>
+  <div class="note"><b>How to get your TMDB API key:</b> sign up at themoviedb.org → click your avatar → <b>Settings → API → Request an API Key → Developer</b> → fill in the short form (any description works, choose "Personal / Educational"). You will instantly see a page with <b>API Key (v3 auth)</b> — that long string is what you will paste into the app.</div>
+
+  <!-- Chapter 1 -->
+  <div class="chapter-header">
+    <div class="section-tag">Part 1 of 4</div>
+    <div class="section-title">Firebase — your remote backend</div>
+    <div class="divider"></div>
+  </div>
+  <p class="body-text">Firebase stores one configuration document (<span class="mono">settings/app</span>) that controls your whole app: the TMDB key, the player links, your site name, and every ad banner. When you change a value in Firebase, the app picks it up on the next load — you never have to touch the code again.</p>
+
+  <h3 class="sub">1.1 · Create the project and get your keys</h3>
+  <div class="step"><div class="n">1</div><div class="body"><div class="st">Create a Firebase project</div><div class="sd">Go to <b>console.firebase.google.com</b>, click <b>Create a project</b> (or "Add project"). Name it anything — for example <b>lumora-app</b>. Google Analytics is optional; you can leave it off. Click <b>Create</b> and wait a few seconds.</div></div></div>
+  <div class="step"><div class="n">2</div><div class="body"><div class="st">Register a Web app</div><div class="sd">On the project home page click the <b>&lt;/&gt;</b> (Web) icon. Give it a nickname like "Lumora Web" and click <b>Register app</b>. <b>Do not enable Firebase Hosting</b> — you will host on GitHub Pages instead.</div></div></div>
+  <div class="step"><div class="n">3</div><div class="body"><div class="st">Copy the firebaseConfig values</div><div class="sd">Firebase shows a code snippet containing a block named <span class="mono">firebaseConfig</span> with six values (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId). Keep this page open — you will paste these values in the next step.</div></div></div>
+  <div class="step"><div class="n">4</div><div class="body"><div class="st">Paste the config into index.html</div><div class="sd">Open <b>index.html</b> in any text editor (Notepad works). Near the top of the script section you will find the clearly marked block <span class="mono">const FIREBASE_CONFIG = { … }</span>. Replace the empty <span class="mono">""</span> values with yours, so it looks like the example below. Save the file.</div></div></div>
+  <div class="code">const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB-EXAMPLE-KEY-1234567890",
+  authDomain: "lumora-app.firebaseapp.com",
+  projectId: "lumora-app",
+  storageBucket: "lumora-app.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abc123def456"
+};</div>
+  <div class="step"><div class="n">5</div><div class="body"><div class="st">Create the Firestore database</div><div class="sd">In the Firebase Console menu choose <b>Build → Firestore Database → Create database</b>. Pick <b>Start in test mode</b> → <b>Next</b> → choose any location (e.g. <b>us-central</b> or the one closest to you) → <b>Enable</b>. Test mode is fine for now — you will set proper rules in step 1.3.</div></div></div>
+
+  <h3 class="sub">1.2 · Deploy the app, then initialize the backend</h3>
+  <p class="body-text">The easiest way to initialize the backend is the app's built-in <b>Setup page</b>. For that, the app needs to be online first — so follow Part 2 (GitHub) now, and come back here when your site is live. Then:</p>
+  <div class="step"><div class="n">6</div><div class="body"><div class="st">Allow one-time writes</div><div class="sd">In Firestore open the <b>Rules</b> tab. Paste the contents of <span class="mono">firebase/firestore.rules-open-setup</span> and click <b>Publish</b>. This temporary rule lets the Setup page create the configuration document. It is only for this one-time step.</div></div></div>
+  <div class="step"><div class="n">7</div><div class="body"><div class="st">Save your settings from the Setup page</div><div class="sd">Open your live site and append <b>#/setup</b> to the address (example: <span class="mono">https://yourname.github.io/lumora/#/setup</span>). Open <span class="mono">firebase/seed-settings.json</span> in your editor, replace <span class="mono">PASTE_YOUR_TMDB_V3_API_KEY_HERE</span> with your TMDB key, copy the whole file, paste it into the box on the Setup page and press <b>Save to Firebase</b>. The app reloads with your real content within a second.</div></div></div>
+  <div class="step"><div class="n">8</div><div class="body"><div class="st">Lock the backend</div><div class="sd">Back in Firestore → Rules, replace the rules with the contents of <span class="mono">firebase/firestore.rules</span> (public read, no writes) and <b>Publish</b>. Your backend is now safe: visitors can read the settings, but nobody can change them except you, from the Firebase Console.</div></div></div>
+  <div class="note"><b>From now on, never edit index.html for settings again.</b> Everything lives in Firestore under <span class="mono">settings/app</span> — Part 4 shows you exactly which field does what. The Setup page also has an <b>Export current settings</b> button that prints your live configuration as JSON, handy for backups.</div>
+
+  <!-- Chapter 2 -->
+  <div class="chapter-header">
+    <div class="section-tag">Part 2 of 4</div>
+    <div class="section-title">GitHub — put Lumora online for free</div>
+    <div class="divider"></div>
+  </div>
+  <p class="body-text">GitHub gives every repository a free website through <b>GitHub Pages</b>. You do not need to install anything or learn command-line tools — everything below happens on the github.com website itself.</p>
+  <div class="step"><div class="n">1</div><div class="body"><div class="st">Create a repository</div><div class="sd">Sign in at <b>github.com</b>, click the <b>+</b> in the top-right corner → <b>New repository</b>. Name it <b>lumora</b> (lowercase, no spaces), keep it <b>Public</b> (required for free Pages), leave all checkboxes unticked, and click <b>Create repository</b>.</div></div></div>
+  <div class="step"><div class="n">2</div><div class="body"><div class="st">Upload the app files</div><div class="sd">On the new repository page click <b>uploading an existing file</b> (or "Add file → Upload files"). Unzip Lumora-Streaming-App-v1.0.zip on your computer, then drag <b>everything that is inside the Lumora folder</b> — index.html, manifest.json, sw.js, the icons, firebase and .github folders — into the browser. Wait until all files are listed, then click <b>Commit changes</b>.</div></div></div>
+  <div class="step"><div class="n">3</div><div class="body"><div class="st">Turn on GitHub Pages</div><div class="sd">In the repository click <b>Settings → Pages</b> (left sidebar). Under "Build and deployment", set <b>Source: Deploy from a branch</b>, <b>Branch: main</b> and folder <b>/ (root)</b>, then click <b>Save</b>. After one or two minutes the page shows your address: <span class="mono">https://YOUR-USERNAME.github.io/lumora/</span>.</div></div></div>
+  <div class="step"><div class="n">4</div><div class="body"><div class="st">Open your live app</div><div class="sd">Visit that address. You should see Lumora load — in demo mode at first if you have not completed Part 1 yet, and with your real TMDB content once the backend document is saved. Bookmark the link: this is your app.</div></div></div>
+  <div class="note warn"><b>Common mistake:</b> uploading the <i>zip</i> itself, or the files nested inside an extra folder. <span class="mono">index.html</span> must sit at the very root of the repository — right next to the <span class="mono">icons</span> folder — or the site will show a 404. If you updated files later, hard-refresh the site (Ctrl+Shift+R) to bypass the browser cache.</div>
+  <p class="body-text"><b>Updating the app later:</b> on the repository page open any file, click the pencil icon to edit, or use "Add file → Upload files" again to replace files. Every change is live within a minute or two — no build step, no server to manage, and the HTTPS certificate Pages provides is exactly what makes the app installable and the player embeds work.</p>
+
+  <!-- Chapter 3 -->
+  <div class="chapter-header">
+    <div class="section-tag">Part 3 of 4</div>
+    <div class="section-title">Android APK — install Lumora on phones</div>
+    <div class="divider"></div>
+  </div>
+  <p class="body-text">Because Lumora is a proper installable web app (that is what manifest.json, sw.js and the icons are for), an Android package can be generated straight from your live site. You have two routes: the easy one needs no code at all, the second automates builds on GitHub.</p>
+
+  <h3 class="sub">3.1 · Route A — PWABuilder (recommended, 5 minutes)</h3>
+  <div class="step"><div class="n">1</div><div class="body"><div class="st">Open PWABuilder with your site address</div><div class="sd">Go to <b>pwabuilder.com</b> and enter your GitHub Pages URL, for example <span class="mono">https://yourname.github.io/lumora/</span>. Click <b>Start</b>. It analyzes your manifest and service worker — Lumora ships both, so you should see green checks and a score of 8–10.</div></div></div>
+  <div class="step"><div class="n">2</div><div class="body"><div class="st">Package for Android</div><div class="sd">Click <b>Package for stores → Android</b>. Leave the default options (package ID like <span class="mono">com.yourname.lumora</span>, a name, and the "Trusted Web Activity" settings) and click <b>Download</b>. You get a zip containing <b>app-release-signed.apk</b> (sideload &amp; sharing), an <b>.aab</b> for Google Play, and the signing keys.</div></div></div>
+  <div class="step"><div class="n">3</div><div class="body"><div class="st">Install or publish</div><div class="sd">Send the APK to any Android phone and open it — Android asks to allow installs from that source once, then Lumora installs like a normal app with its own icon and splash screen. For Play Store distribution, upload the .aab in the Google Play Console instead (a one-time $25 developer fee applies there).</div></div></div>
+  <div class="note"><b>Keep the generated signing keys safe.</b> Every future APK update must be signed with the same key, or phones will refuse the update. Store the keys folder from the PWABuilder zip somewhere permanent.</div>
+
+  <h3 class="sub">3.2 · Route B — GitHub Actions builds the APK for you (optional, advanced)</h3>
+  <p class="body-text">Your zip includes <span class="mono">.github/workflows/build-apk.yml</span>. After you edit two lines in that file (<span class="mono">SITE_URL</span> — your real Pages address — and <span class="mono">KS_PASS</span> — a password you invent for signing), GitHub can build an APK on demand: open your repository → <b>Actions</b> tab → <b>Build Android APK</b> → <b>Run workflow</b>. When the run finishes, download the APK from the run's <b>Artifacts</b> section. If anything fails there, just use Route A — it always works and needs no configuration.</p>
+
+  <!-- Chapter 4 -->
+  <div class="chapter-header">
+    <div class="section-tag">Part 4 of 4</div>
+    <div class="section-title">Customizing everything from Firebase</div>
+    <div class="divider"></div>
+  </div>
+  <p class="body-text">Open <b>Firebase Console → Firestore Database → settings/app</b> and click the document to edit its fields. Every change is live on the next app load. This is also where your ad banners live — each page of the app exposes three slots: <b>top</b>, <b>middle</b> and <b>bottom</b>.</p>
+  <table>
+    <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+    <tr><th>Field in settings/app</th><th>What it controls</th></tr>
+    <tr><td class="mono">siteName · tagline</td><td>The brand name in the header/footer and the small line above the hero title.</td></tr>
+    <tr><td class="mono">accentColor</td><td>Theme accent as a hex color, e.g. <span class="mono">#7c5cff</span>. Buttons, glows and highlights follow it.</td></tr>
+    <tr><td class="mono">tmdbApiKey</td><td>Your TMDB v3 key. The app shows a friendly setup notice if this is empty.</td></tr>
+    <tr><td class="mono">tmdbReadToken</td><td>Optional alternative: a TMDB v4 Bearer token instead of the v3 key.</td></tr>
+    <tr><td class="mono">tmdbLanguage</td><td>Metadata language code, e.g. <span class="mono">en-US</span>, <span class="mono">hi-IN</span>, <span class="mono">es-ES</span>.</td></tr>
+    <tr><td class="mono">movieEmbedUrl</td><td>Player template for films — must contain <span class="mono">{id}</span>. Default: <span class="mono">https://autoembed.me/movie/tmdb/{id}</span></td></tr>
+    <tr><td class="mono">tvEmbedUrl</td><td>Player template for shows with <span class="mono">{id}</span>, <span class="mono">{season}</span>, <span class="mono">{episode}</span>. Default: <span class="mono">https://autoembed.me/tv/tmdb/{id}-{season}-{episode}</span></td></tr>
+    <tr><td class="mono">playerParams</td><td>Extra player options appended to the URL, e.g. <span class="mono">autoplay=0</span> or a UI color parameter.</td></tr>
+    <tr><td class="mono">adsEnabled · showAdLabel</td><td>Master switches: turn every ad off/on, and show or hide the small "AD" tag.</td></tr>
+    <tr><td class="mono">ads.page.top / middle / bottom</td><td>The 21 ad slots. Pages: <span class="mono">home, movies, tv, search, mylist, info, watch</span>.</td></tr>
+  </table>
+
+  <h3 class="sub">4.1 · Anatomy of one ad slot</h3>
+  <div class="code">"watch": {
+  "top": {
+    "enabled":  true,
+    "format":   "html",      // "html" = ad-network code · "image" = banner picture
+    "code":     "…your network's snippet…",
+    "imageUrl": "",          // used when format = "image"
+    "linkUrl":  "",          // click target when format = "image"
+    "height":   90,          // slot height in px — match your banner size
+    "refreshSec": 30         // auto-refresh every 30s (0 = never)
+  }, … }</div>
+  <p class="body-text">Ad-network snippets (Adsterra, AdSense, PropellerAds and similar) go into <span class="mono">code</span>. Lumora renders HTML snippets inside a sandboxed frame sized by <span class="mono">height</span>, so banner scripts cannot break or slow the app itself. Ready-to-paste examples for both formats are in <span class="mono">firebase/ad-examples.md</span>. Suggested placements for good viewability: a banner above the home hero, an in-feed banner between the home rows, one above and one below the player on watch pages.</p>
+  <div class="note"><b>Changing the app name or logo?</b> Edit <span class="mono">siteName</span> in Firebase for the interface, and also update <span class="mono">manifest.json</span> + the <span class="mono">icons/</span> files (then re-upload to GitHub) so the installed app icon matches. The Setup page's field reference repeats this list, so it is always at hand on your phone too.</div>
+
+  <!-- Chapter 5 -->
+  <div class="chapter-header">
+    <div class="section-tag">Support</div>
+    <div class="section-title">Troubleshooting</div>
+    <div class="divider"></div>
+  </div>
+  <p class="body-text">Ninety percent of startup problems fall into the categories below. Find the symptom, check the cause, apply the fix. After changing rules or settings in Firebase, reload the app once — settings are read on page load.</p>
+  <table>
+    <colgroup><col style="width:27%"><col style="width:33%"><col style="width:40%"></colgroup>
+    <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+    <tr><td>Blank or half-loaded page</td><td>firebaseConfig pasted with quotes/commas broken</td><td>Re-check the block in index.html — all six values must each be in quotes with a comma between them. Hard-refresh after saving.</td></tr>
+    <tr><td>"TMDB rejected your API key (401)"</td><td>Wrong key type or not yet activated</td><td>Use the v3 <b>API Key</b> (not the v4 token) in <span class="mono">tmdbApiKey</span>, or put the v4 <b>Read Access Token</b> in <span class="mono">tmdbReadToken</span>. New keys can take a few minutes to activate.</td></tr>
+    <tr><td>App loads but shows the demo notice</td><td>No TMDB key in the backend document</td><td>Firestore → settings/app → edit <span class="mono">tmdbApiKey</span> → Publish, then reload the app.</td></tr>
+    <tr><td>Player stays black</td><td>Source temporarily unavailable for that title</td><td>AutoEmbed sources come from third parties — try another title, try again later, or verify the embed link opens directly. Check the URL templates against Part 4.</td></tr>
+    <tr><td>Ads never appear</td><td>Slot disabled, empty code, or adsEnabled off</td><td>Check <span class="mono">adsEnabled: true</span>, the page's slot <span class="mono">enabled: true</span> and a non-empty <span class="mono">code</span>/<span class="mono">imageUrl</span> with a sensible <span class="mono">height</span>. AdSense additionally requires site approval.</td></tr>
+    <tr><td>"permission-denied" when saving from #/setup</td><td>Document already exists or rules locked</td><td>Use the open-setup rules for the first save; afterwards edit the document directly in the Console (the Console always bypasses rules).</td></tr>
+    <tr><td>404 on the site or missing icons</td><td>Files not at repository root</td><td>index.html must be at the top level of the repo; re-upload if nested inside a folder.</td></tr>
+    <tr><td>PWABuilder scores the site poorly</td><td>Manifest/service worker unreachable</td><td>Confirm <span class="mono">…/manifest.json</span> opens in the browser at your Pages URL, and that files were uploaded including the icons folder.</td></tr>
+  </table>
+  <p class="body-text">One more tip: after you publish new rules in Firebase, the console warns if the JSON has a syntax error — read that message before assuming the rules are wrong. And if you ever want to start the backend from scratch, delete the <span class="mono">settings/app</span> document in the Console, temporarily publish the open-setup rules again, and re-run the Setup page save.</p>
+
+</div>
+
+<!-- ============ ENDING ============ -->
+<div class="ending">
+  <div class="big">Your launch<br>checklist</div>
+  <div class="sub2">Everything above, compressed into ten ticks. When all boxes are checked, Lumora is fully live — backend, site and APK.</div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>TMDB key</b> requested at themoviedb.org and copied.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>firebaseConfig</b> pasted into index.html and saved.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>Files uploaded</b> to a public GitHub repository, index.html at the root.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>GitHub Pages enabled</b> — site opens on yourname.github.io.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>Firestore created</b>, open-setup rules published.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>seed-settings.json</b> saved via #/setup — real content appears.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>Safe rules published</b> (firestore.rules) — backend locked.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>Ad slots configured</b> — top / middle / bottom banners enabled where you want them.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>APK built</b> via PWABuilder and installed on your phone.</div></div>
+  <div class="check-item"><div class="box"></div><div class="t"><b>Signing keys backed up</b> for future updates.</div></div>
+  <div class="links">
+    <div><b>Tools used in this guide:</b></div>
+    <div>themoviedb.org · console.firebase.google.com · github.com · pwabuilder.com · autoembed.me</div>
+    <div style="margin-top:10px">Lumora · Cinema in Liquid Glass — Setup Guide v1.0</div>
+  </div>
+</div>
+
+</body>
+</html>
